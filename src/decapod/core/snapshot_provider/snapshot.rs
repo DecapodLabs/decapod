@@ -182,6 +182,88 @@ fn check_transport_configuration(
         "Git transport URL rewrite configuration unsupported",
     )
 }
+fn format_tag_sample(tags: &[&str]) -> String {
+    const MAX_SAMPLE: usize = 5;
+    if tags.len() <= MAX_SAMPLE {
+        tags.join(", ")
+    } else {
+        format!(
+            "{} (+{} more)",
+            tags[..MAX_SAMPLE].join(", "),
+            tags.len() - MAX_SAMPLE
+        )
+    }
+}
+
+/// Classify differences between frozen local tags and remote tags (#2582).
+///
+/// Always returns `Some(detail)` on any divergence so tag integrity stays strictly
+/// fail-closed, while distinguishing unfetched remote tags (actionable
+/// `git fetch origin --tags` guidance) from unauthorized local tags or object
+/// mismatches.
+pub(crate) fn describe_remote_tag_drift(
+    local: &BTreeMap<String, String>,
+    remote: &BTreeMap<String, String>,
+) -> Option<String> {
+    if remote == local {
+        return None;
+    }
+    let remote_only: Vec<&str> = remote
+        .keys()
+        .filter(|name| !local.contains_key(*name))
+        .map(String::as_str)
+        .collect();
+    let local_only: Vec<&str> = local
+        .keys()
+        .filter(|name| !remote.contains_key(*name))
+        .map(String::as_str)
+        .collect();
+    let mismatched: Vec<&str> = local
+        .iter()
+        .filter_map(|(name, local_oid)| {
+            remote
+                .get(name)
+                .filter(|remote_oid| *remote_oid != local_oid)
+                .map(|_| name.as_str())
+        })
+        .collect();
+
+    if local_only.is_empty() && mismatched.is_empty() && !remote_only.is_empty() {
+        return Some(format!(
+            "REMOTE_TAGS_UNFETCHED: remote tags differ from frozen local release history: {} remote tag(s) not fetched locally ({}); run 'git fetch origin --tags' and rerun 'decapod validate' (tag publication is not authorized)",
+            remote_only.len(),
+            format_tag_sample(&remote_only),
+        ));
+    }
+
+    let mut parts = Vec::new();
+    if !local_only.is_empty() {
+        parts.push(format!(
+            "{} local unpublished tag(s) ({})",
+            local_only.len(),
+            format_tag_sample(&local_only),
+        ));
+    }
+    if !mismatched.is_empty() {
+        parts.push(format!(
+            "{} tag(s) with mismatched object IDs ({})",
+            mismatched.len(),
+            format_tag_sample(&mismatched),
+        ));
+    }
+    if !remote_only.is_empty() {
+        parts.push(format!(
+            "{} remote tag(s) not fetched locally ({})",
+            remote_only.len(),
+            format_tag_sample(&remote_only),
+        ));
+    }
+    Some(format!(
+        "remote tags differ from frozen local release history: {}; tag publication is not authorized",
+        parts.join("; "),
+    ))
+}
+
 pub fn verify_remote_tags(
     runner: &mut impl Runner,
     snapshot: &PreparedSnapshot,
@@ -202,10 +284,11 @@ pub fn verify_remote_tags(
         ),
         budget,
     )?;
-    ensure(
-        parse_tags(&bytes, true)? == snapshot.request.tags,
-        "remote tags differ from frozen local release history; tag publication is not authorized",
-    )
+    let remote = parse_tags(&bytes, true)?;
+    if let Some(detail) = describe_remote_tag_drift(&snapshot.request.tags, &remote) {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, detail));
+    }
+    Ok(())
 }
 /// Hash actual bytes with no filters or index stat-cache shortcuts. The committed
 /// tree must cover every declared build input; ignored build inputs remain

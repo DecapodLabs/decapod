@@ -1127,3 +1127,286 @@ fn cli_workspace_reconcile_refuses_authored_spec_overlap_and_reviewed_config_wit
             .success()
     );
 }
+
+#[test]
+fn reconcile_merge_consolidate_workstreams_audited_opt_in_2830() {
+    let repo = TestRepo::new();
+    let master_sha = git(&repo.root_path, &["rev-parse", "master"]);
+
+    // Workstream A (primary)
+    let task_a = repo.add_and_claim_todo("Consolidation primary workstream (#2830)");
+    let branch_a = format!("agent/{ACTOR}/{task_a}-primary");
+    let wt_a = repo.ensure_worktree(&branch_a);
+    git(&wt_a, &["config", "user.name", "Test User"]);
+    git(&wt_a, &["config", "user.email", "test@example.invalid"]);
+    fs::create_dir_all(wt_a.join("src")).unwrap();
+    fs::write(
+        wt_a.join("src/primary.rs"),
+        "pub fn primary() -> u32 { 1 }\n",
+    )
+    .unwrap();
+    let claim_a = cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "claim",
+            "--id",
+            "claim:primary-2830",
+            "--statement",
+            "Primary workstream adds src/primary.rs",
+            "--falsifier",
+            "src/primary.rs missing",
+            "--status",
+            "open",
+            "--proof-ref",
+            "src/primary.rs",
+        ],
+    );
+    assert!(
+        claim_a.status.success(),
+        "{}",
+        String::from_utf8_lossy(&claim_a.stderr)
+    );
+    let sha_a = commit_checkpoint(
+        &wt_a,
+        &repo.password,
+        "ckpt-primary-1",
+        "primary workstream commit",
+    );
+    let doc_a: Value =
+        serde_json::from_str(&fs::read_to_string(wt_a.join(".decapod/governance.json")).unwrap())
+            .unwrap();
+    let change_a = doc_a["change"]["id"].as_str().unwrap().to_string();
+
+    // Workstream B (independently checkpoint-proven branch off master)
+    let task_b = repo.add_and_claim_todo("Consolidation absorbed workstream (#2830)");
+    let branch_b = format!("agent/{ACTOR}/{task_b}-absorbed");
+    let wt_b = repo.ensure_worktree(&branch_b);
+    git(&wt_b, &["config", "user.name", "Test User"]);
+    git(&wt_b, &["config", "user.email", "test@example.invalid"]);
+    fs::create_dir_all(wt_b.join("src")).unwrap();
+    fs::write(
+        wt_b.join("src/absorbed.rs"),
+        "pub fn absorbed() -> u32 { 2 }\n",
+    )
+    .unwrap();
+    let claim_b = cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "claim",
+            "--id",
+            "claim:absorbed-2830",
+            "--statement",
+            "Absorbed workstream adds src/absorbed.rs",
+            "--falsifier",
+            "src/absorbed.rs missing",
+            "--status",
+            "open",
+            "--proof-ref",
+            "src/absorbed.rs",
+        ],
+    );
+    assert!(
+        claim_b.status.success(),
+        "{}",
+        String::from_utf8_lossy(&claim_b.stderr)
+    );
+    let sha_b = commit_checkpoint(
+        &wt_b,
+        &repo.password,
+        "ckpt-absorbed-1",
+        "absorbed workstream commit",
+    );
+    let doc_b: Value =
+        serde_json::from_str(&fs::read_to_string(wt_b.join(".decapod/governance.json")).unwrap())
+            .unwrap();
+    let change_b = doc_b["change"]["id"].as_str().unwrap().to_string();
+    assert_ne!(change_a, change_b);
+
+    // Workstream C (unproven branch with an uncheckpointed commit)
+    let task_c = repo.add_and_claim_todo("Unproven workstream (#2830)");
+    let branch_c = format!("agent/{ACTOR}/{task_c}-unproven");
+    let wt_c = repo.ensure_worktree(&branch_c);
+    git(&wt_c, &["config", "user.name", "Test User"]);
+    git(&wt_c, &["config", "user.email", "test@example.invalid"]);
+    fs::create_dir_all(wt_c.join("src")).unwrap();
+    fs::write(wt_c.join("src/unproven.rs"), "pub fn bad() {}\n").unwrap();
+    git(
+        &wt_c,
+        &["add", "src/unproven.rs", ".decapod/governance.json"],
+    );
+    git(&wt_c, &["commit", "-m", "uncheckpointed workstream commit"]);
+    let sha_c = git(&wt_c, &["rev-parse", "HEAD"]);
+    let doc_c: Value =
+        serde_json::from_str(&fs::read_to_string(wt_c.join(".decapod/governance.json")).unwrap())
+            .unwrap();
+    let change_c = doc_c["change"]["id"].as_str().unwrap().to_string();
+
+    // Negative control 1: merging unproven workstream C with --consolidate-workstreams must fail closed.
+    let _ = git_raw(&wt_a, &["merge", "--no-commit", "--no-ff", &sha_c]);
+    let unproven_err = failure_text(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "reconcile-merge",
+            "--consolidate-workstreams",
+            "--primary",
+            &change_a,
+            "--absorbed",
+            &change_c,
+            "--reason",
+            "Attempt to consolidate unproven branch",
+        ],
+    ));
+    assert!(
+        unproven_err.contains("GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM"),
+        "{unproven_err}"
+    );
+    git(&wt_a, &["merge", "--abort"]);
+
+    // Start real --no-ff merge of proven workstream B into primary A.
+    let _ = git_raw(&wt_a, &["merge", "--no-commit", "--no-ff", &sha_b]);
+
+    // Negative control 2: default reconcile-merge without --consolidate-workstreams still fails closed
+    // and emits actionable consolidation guidance.
+    let default_err = failure_text(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &["govern", "artifacts", "reconcile-merge"],
+    ));
+    assert!(
+        default_err.contains("GOVERNANCE_MERGE_AUTHORITY_CONFLICT"),
+        "{default_err}"
+    );
+    assert!(
+        default_err.contains("--consolidate-workstreams"),
+        "{default_err}"
+    );
+
+    // Negative control 3: wrong --absorbed change ID fails closed.
+    let mismatch_err = failure_text(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "reconcile-merge",
+            "--consolidate-workstreams",
+            "--primary",
+            &change_a,
+            "--absorbed",
+            "wrong_change_id",
+            "--reason",
+            "Wrong absorbed id",
+        ],
+    ));
+    assert!(
+        mismatch_err.contains("GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH"),
+        "{mismatch_err}"
+    );
+
+    // Negative control 4: blank --reason fails closed.
+    let blank_reason_err = failure_text(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "reconcile-merge",
+            "--consolidate-workstreams",
+            "--primary",
+            &change_a,
+            "--absorbed",
+            &change_b,
+            "--reason",
+            "   ",
+        ],
+    ));
+    assert!(
+        blank_reason_err.contains("GOVERNANCE_CONSOLIDATION_REASON_REQUIRED"),
+        "{blank_reason_err}"
+    );
+
+    // Positive E2E: explicit audited --consolidate-workstreams succeeds, preserves primary custody,
+    // carries forward absorbed claims, records WorkstreamConsolidation audit entry, and passes verify-checkpoints.
+    let consolidated = success_json(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "reconcile-merge",
+            "--consolidate-workstreams",
+            "--primary",
+            &change_a,
+            "--absorbed",
+            &change_b,
+            "--reason",
+            "Maintainer-authorized consolidation of proven workstreams A and B",
+        ],
+    ));
+    assert_eq!(consolidated["change"]["id"], change_a);
+    assert!(consolidated["claims"]["claim:primary-2830"].is_object());
+    assert!(consolidated["claims"]["claim:absorbed-2830"].is_object());
+    assert!(consolidated["sections"]["validation"].is_null());
+    let records = consolidated["consolidations"]
+        .as_array()
+        .expect("consolidations audit array");
+    assert_eq!(records.len(), 1, "{records:?}");
+    assert_eq!(records[0]["primary_change_id"], change_a);
+    assert_eq!(records[0]["absorbed_change_id"], change_b);
+    assert_eq!(records[0]["primary_head_commit"], sha_a);
+    assert_eq!(records[0]["absorbed_head_commit"], sha_b);
+    assert_eq!(
+        records[0]["reason"],
+        "Maintainer-authorized consolidation of proven workstreams A and B"
+    );
+    assert_eq!(
+        records[0]["absorbed_checkpoint_ids"],
+        json!(["ckpt-absorbed-1"])
+    );
+
+    // Stage merged files + reconciled governance, record checkpoint, commit merge, and verify-checkpoints.
+    let _merge_sha = commit_checkpoint(
+        &wt_a,
+        &repo.password,
+        "ckpt-consolidated-merge-2830",
+        "Consolidated merge of workstream B into primary A",
+    );
+    let verify = success_json(cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "verify-checkpoints",
+            "--base-branch",
+            &master_sha,
+            "--head-ref",
+            "HEAD",
+            "--target-base",
+            "master",
+            "--format",
+            "json",
+        ],
+    ));
+    assert_eq!(verify["history_proven"], true, "{verify:?}");
+    assert_eq!(verify["findings"], json!([]), "{verify:?}");
+    assert!(wt_a.join("src/primary.rs").is_file());
+    assert!(wt_a.join("src/absorbed.rs").is_file());
+}

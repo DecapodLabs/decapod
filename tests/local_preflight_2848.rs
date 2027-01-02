@@ -570,3 +570,144 @@ fn local_preflight_wait_for_slot_serializes_before_cargo_fmt_2901() {
         stamps[0]
     );
 }
+
+#[test]
+fn format_blockers_text_deduplicates_repeated_unauthenticated_proofs_2582() {
+    use decapod::core::readiness_evidence::{CheckKey, Provider};
+    use decapod::core::validation_runtime::{Blocker, format_blockers_text};
+    use std::collections::BTreeMap;
+
+    let mut blockers = vec![Blocker::new(
+        "SNAPSHOT_UPLOAD_INCOMPLETE",
+        "REMOTE_TAGS_UNFETCHED: run 'git fetch origin --tags'",
+    )];
+    for idx in 1..=39 {
+        blockers.push(Blocker {
+            code: "REQUIRED_PROOF_NOT_AUTHENTICATED".into(),
+            detail: "required current execution has not yet supplied complete authenticated measurements".into(),
+            check: Some(CheckKey {
+                provider: Provider::GithubActions,
+                workflow: "ci".into(),
+                job: format!("shard-{idx}"),
+                matrix: BTreeMap::new(),
+                profile: "default".into(),
+            }),
+            failure_gate: None,
+        });
+    }
+
+    let lines = format_blockers_text(&blockers);
+    assert_eq!(
+        lines.len(),
+        2,
+        "expected 2 concise lines instead of 40 repeated lines: {lines:?}"
+    );
+    assert_eq!(
+        lines[0],
+        "SNAPSHOT_UPLOAD_INCOMPLETE: REMOTE_TAGS_UNFETCHED: run 'git fetch origin --tags'"
+    );
+    assert!(
+        lines[1].starts_with(
+            "REQUIRED_PROOF_NOT_AUTHENTICATED (x39 checks; e.g. ci/shard-1, ci/shard-2, ci/shard-3, +36 more): "
+        ),
+        "unexpected deduplicated summary line: {}",
+        lines[1]
+    );
+}
+
+#[test]
+fn remote_validate_releases_local_slot_before_remote_provider_wait_2948() {
+    use decapod::core::validate_slot::{
+        ValidateSlotConfig, acquire_slot_blocking, list_active_slots,
+    };
+
+    let fixture = PreflightFixture::new();
+    let creds = fixture.acquire_session("agent-slot-release-2948");
+    let worktree = fixture.claim_and_ensure_worktree(&creds, "slot-release-remote-2948");
+
+    fixture.run_ok(&worktree, &["govern", "plan", "approve"], Some(&creds));
+    fixture.run_ok(
+        &worktree,
+        &[
+            "govern",
+            "artifacts",
+            "claim",
+            "--id",
+            "claim:slot-release-2948",
+            "--statement",
+            "Remote validate drops host-local slot guard before remote readiness polling",
+            "--falsifier",
+            "Slot 0 remains locked during or after remote validation",
+            "--status",
+            "open",
+            "--proof-ref",
+            "src/lib.rs",
+        ],
+        Some(&creds),
+    );
+    fs::write(
+        worktree.join("src/lib.rs"),
+        "pub fn clean() -> i32 {\n    42\n}\n",
+    )
+    .unwrap();
+    fixture.review_all_canonical_specs(&worktree, &creds);
+    fixture.checkpoint_and_commit(&worktree, &creds, "ckpt-2948-1", "feat: clean candidate");
+
+    let slot_dir = tempfile::tempdir().unwrap();
+    // Run `decapod validate --wait-for-slot --max-local-slots 1 --format json` on this
+    // remote-CI configured fixture; it passes local preflight, releases the slot before
+    // remote readiness, and exits cleanly when remote origin is unavailable.
+    let mut cmd = Command::new(decapod_bin());
+    cmd.current_dir(&worktree)
+        .args([
+            "validate",
+            "--wait-for-slot",
+            "--max-local-slots",
+            "1",
+            "--format",
+            "json",
+        ])
+        .env("HOME", &fixture.home)
+        .env("XDG_CONFIG_HOME", &fixture.xdg)
+        .env("DECAPOD_SKIP_VERSION_CHECK", "1")
+        .env("DECAPOD_AGENT_ID", &creds.agent_id)
+        .env("DECAPOD_SESSION_PASSWORD", &creds.password)
+        .env("DECAPOD_VALIDATE_SLOT_DIR", slot_dir.path());
+    for key in CLEAR_ENVS {
+        if *key != "DECAPOD_AGENT_ID" && *key != "DECAPOD_SESSION_PASSWORD" {
+            cmd.env_remove(key);
+        }
+    }
+    let out = cmd.bounded_output(Duration::from_secs(60)).unwrap();
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap_or_else(|e| {
+        panic!(
+            "expected JSON output ({e}):\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        )
+    });
+    assert_ne!(
+        report["fast_fail_structural_gate"], true,
+        "clean candidate must pass local preflight and proceed past slot release: {report}"
+    );
+    assert!(
+        list_active_slots(slot_dir.path()).is_empty(),
+        "no active local slot should remain held after remote validation phase"
+    );
+
+    // Confirm a second validator can immediately acquire slot 0 with max_local_slots=1.
+    let second_cfg = ValidateSlotConfig {
+        slot_dir: slot_dir.path().to_path_buf(),
+        max_local_slots: 1,
+        wait_for_slot: true,
+        timeout: Duration::from_secs(2),
+        poll_interval: Duration::from_millis(20),
+        status_interval: Duration::from_secs(5),
+        repo_root: worktree.display().to_string(),
+        branch: "second/local".to_string(),
+    };
+    let guard = acquire_slot_blocking(&second_cfg)
+        .expect("second local validation must immediately acquire slot 0");
+    assert_eq!(guard.metadata.slot_index, 0);
+    drop(guard);
+}
