@@ -1418,6 +1418,11 @@
       "id": "chk-2955-merge-471beda45",
       "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
       "input_digest": "sha256:40d6cd48e8b07913002e8ddf35d8d93c895c836fdd9d722170d0b4741a19a1be"
+    },
+    {
+      "id": "chk-2955-bind-reviews-471beda45",
+      "summary": "Bind canonical spec reviews to committed 471beda45 merge for #2955.",
+      "input_digest": "sha256:494ad9520bd145752055742a79c0068ac8d9f2aab1484f1a84d0333b70502d19"
     }
   ],
   "intents": {
@@ -1461,34 +1466,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix (9,999 bps for k=n=u64::MAX) for #2955.",
-          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
-          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
-          "spec_material_hash": "84d2ca9941c212065c823f63a3e841a619cb3e0618712c4bcad718be63f4fa01"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "1061d90cd237fa847642370aa579003138f3e8cbb1ffd47b12b5dead963d0e8a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix for #2955.",
-          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
-          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
-          "spec_material_hash": "b22ed04141006fd18c294f7b73a1d2a7e9566a97ea6d4a152292ad46559c4e6f"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "b930c0746632cb2e55bf3f090e49a214001705cf0763f6ba7abd310b33a4193c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks and deployment topology unchanged after #2955 unit test assertion fix.",
-          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
-          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "Operational runbooks and deployment topology unchanged after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix for #2955.",
-          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
-          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
-          "spec_material_hash": "d3689ae151c16f04168ae7df10b0790ba53770a227379f16e416e62d2cb13dd0"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "77c099c40266b6f85a32a61e65a8f193fabd303a8213d76f41b5b115c9382175"
         }
       ],
       "state": "APPROVED",
@@ -1499,7 +1504,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798891081Z"
+      "updated_at": "1798905496Z"
     },
     "trajectory": {
       "active_boundaries": [
