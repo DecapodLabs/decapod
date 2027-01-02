@@ -183,6 +183,11 @@ pub(crate) const MUSL_TIMEOUT_WORKFLOW_DIGEST: &str =
 pub(crate) const DOCKER_TIMEOUT_WORKFLOW_DIGEST: &str =
     "sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1";
 
+// #2916 stages one PR-only verdict on top of the unchanged #2642 source graph.
+// See tests/fixtures/ci-pr-verdict-2916.yml. Activation follows controller release.
+pub(crate) const PR_VERDICT_WORKFLOW_DIGEST: &str =
+    "sha256:47adbf57a0f64fdaad966e66a9fd54bd67f233bb626c330851f85ba4084de365";
+
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -206,6 +211,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         // Increase musl-publication timeout-minutes from 20 to 40 (#2487).
         (".github/workflows/ci.yml", MUSL_TIMEOUT_WORKFLOW_DIGEST),
         (".github/workflows/ci.yml", DOCKER_TIMEOUT_WORKFLOW_DIGEST),
+        (".github/workflows/ci.yml", PR_VERDICT_WORKFLOW_DIGEST),
         (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
@@ -429,6 +435,7 @@ impl SourceInventory {
                     | ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2
                     | MUSL_TIMEOUT_WORKFLOW_DIGEST
                     | DOCKER_TIMEOUT_WORKFLOW_DIGEST
+                    | PR_VERDICT_WORKFLOW_DIGEST
             )
         ) {
             source::ConsumerProof::Separate
