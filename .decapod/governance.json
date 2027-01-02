@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "accepted_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1386,98 +1386,57 @@
     }
   },
   "change": {
-    "id": "change_01MB7T7T6TXJMBN8HPK62495VK",
-    "base_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "id": "change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+    "base_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:release-cli-parity-docker-uid-cleanup-2910": {
-      "statement": "assets/tools/verify_release_cli_parity.sh passes --user $(id -u):$(id -g) and -e HOME=/tmp when --docker-image is set, ensuring container-written probe artifacts under /out remain host-owned so trap rm -rf $SCRATCH exits 0 cleanly on unprivileged Linux runners without altering .github/workflows/release.yml or weakening RELEASE_CLI_PARITY_FAILED enforcement.",
-      "falsifier": "docker run omits --user <uid>:<gid> or -e HOME=/tmp, trap rm -rf fails or leaves scratch artifacts behind, stripped release binaries pass in docker mode, or .github/workflows/release.yml changes.",
+    "stage-pr-verdict-2916": {
+      "statement": "The staged PR-only verdict fixture in tests/fixtures/ci-pr-verdict-2916.yml appends one PR source verdict job atop the unchanged #2642 CI workflow graph, is admitted strictly at .github/workflows/ci.yml via readiness_profile::PR_VERDICT_WORKFLOW_DIGEST, rejects incomplete, non-PR, stale-head, or stale-base evidence, and makes zero live workflow or branch-protection changes.",
+      "falsifier": "PR_VERDICT_WORKFLOW_DIGEST disagrees with tests/fixtures/ci-pr-verdict-2916.yml, alters any existing ci.yml job or active workflow/rulesets, or admits missing, failed, cancelled, queued, skipped-required, push-substituted, or stale head/base observations.",
       "status": "supported",
       "proof_refs": [
-        "assets/tools/verify_release_cli_parity.sh",
-        "tests/release_cli_parity_2849.rs"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-fix-2910-release-parity-uid",
-      "summary": "Fix #2910: pass --user uid:gid and -e HOME=/tmp to docker run in verify_release_cli_parity.sh with RED->GREEN test in tests/release_cli_parity_2849.rs and updated 0.209.0 Living Specs/projections.",
-      "input_digest": "sha256:971bba3501956a100813d52263a16f58c536d333e166abf89b3f5dd7405d47e5"
-    },
-    {
-      "id": "cp-merge-2908-observe-checkout",
-      "summary": "Merge #2908 (357bc4131: container/VirtioFS load-aware observe_checkout timeout) via --no-ff preserving full commit ancestry alongside #2910.",
-      "input_digest": "sha256:6f5924687834811e4a18ddb44b8fe7c421ce73c4dd023cf3b22ffb7e5400f92b"
-    },
-    {
-      "id": "cp-sync-master-170fc43f",
-      "summary": "Sync origin/master 170fc43f (PR #2911: #2872 native Git history) via --no-ff and reconcile-merge preserving #2910, #2908, and #2911.",
-      "input_digest": "sha256:87cc070ba244fbc6f84f578ca8403b6a09e8d375b72a1a9e5bd38e7f2ddf876e"
-    },
-    {
-      "id": "cp-merge-2907-2909-final",
-      "summary": "Merge #2907 inline CI lease heartbeat, #2909 spec heading regression audit, and #2898 normalization polish (adcfc7da6) via --no-ff ancestry onto #2910 + #2908.",
-      "input_digest": "sha256:b7830285fec0305cb9bbd6d7de24210354893a62084e746b1f0aad5c0abbe62a"
-    },
-    {
-      "id": "cp-merge-master-e7420da11",
-      "summary": "Merge origin/master e7420da11 (PR #2913 contributing admission guide, PR #2912 v0.209.1) and refresh 0.209.1 projections.",
-      "input_digest": "sha256:3b30cde6af7d5cfbd1af47cc4ca9d7f964d453c2d2985fe4bd80cd143704b53d"
-    },
-    {
-      "id": "cp-2910-final-reviews",
-      "summary": "Bind canonical spec reviews for the combined #2910/#2907/#2908/#2909 candidate on v0.209.1.",
-      "input_digest": "sha256:acde74d0fb9124085030687f5a4307d8198dc766735e4f403da816e71480c3c4"
-    },
-    {
-      "id": "cp-fold-2918",
-      "summary": "chore(merge): fold peer PR #2918 (#2910 runner-owned parity probe output) preserving ancestry",
-      "input_digest": "sha256:bcf076eb0bffbbf3b8472730f4824331198b7927e7143ec85a2d6a6dcf2d07e2"
-    },
-    {
-      "id": "cp-fold-2919",
-      "summary": "chore(merge): fold peer PR #2919 (#2879 draft-gated release) preserving ancestry",
-      "input_digest": "sha256:6dbb3f4276c0ae09ea69832335f381da2da2d44df76c70f2b9ddc531698f3a81"
-    },
-    {
-      "id": "cp-fold-2920",
-      "summary": "chore(merge): fold peer PR #2920 (#2917 stale reflection explanation) preserving ancestry",
-      "input_digest": "sha256:8faf23df91095dcf2cd8c6c2d2a071a84079ac3f8e1baf753072edf482dbd216"
-    },
-    {
-      "id": "cp-merge-master-39790af48",
-      "summary": "Merge origin/master 39790af48 (peer PR #2920 already folded); no content change.",
-      "input_digest": "sha256:8faf23df91095dcf2cd8c6c2d2a071a84079ac3f8e1baf753072edf482dbd216"
-    },
-    {
-      "id": "cp-2910-reviews-39790af",
-      "summary": "Rebind canonical spec reviews against origin/master 39790af48 for the combined #2910/#2907/#2908/#2909 + #2918/#2919/#2920 candidate.",
-      "input_digest": "sha256:85efb4d7ee4b1c80fdba61dcacdc7403ac8910059e83bf4a802698bff3f32c28"
+      "id": "stage-pr-verdict-2916-ed6a9afe5",
+      "summary": "Stage PR-only verdict fixture (47adbf57...), PR_VERDICT_WORKFLOW_DIGEST, regression tests, v0.209.2 managed projections, and living specs atop post-#2939/v0.209.2 master (ed6a9afe5) with full Git history; live workflows and rulesets untouched.",
+      "input_digest": "sha256:704ff1c6fd920a8c6cc14e9088f67ae175e7b5162aeec302655a0df32354ceb8",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MB7T7T6TXJMBN8HPK62495VK": {
+    "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "assets/tools/verify_release_cli_parity.sh",
-        "tests/release_cli_parity_2849.rs"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml",
+        ".decapod/managed/specs",
+        ".decapod/config.toml"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+      "id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2910 release CLI parity docker container root-owned scratch cleanup",
-      "refined_intent": "Fix #2910 release CLI parity docker container root-owned scratch cleanup",
+      "raw_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "refined_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1490,7 +1449,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #2910 release CLI parity docker container root-owned scratch cleanup",
+      "intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1498,90 +1457,78 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed against origin/master 39790af48 after folding #2918, #2919 and #2920 with #2910, #2908, #2907 and #2909; prose matches shipped behavior.",
-          "reviewed_code_fingerprint": "47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862",
-          "reviewed_diff_fingerprint": "1135cb2d52aafdc6cedf1d28d554316e012123ff1f1ed104fa2b8d65119db260",
+          "reason": "Staged PR verdict adds only a next-hop digest constant, offline test, and fixture without changing runtime architecture or live workflows; post-#2939 architecture prose preserved intact.",
+          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
+          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
           "spec_material_hash": "dd8bc7ffcd1a1ed9e94dcce340553f0ffd108c87eefb6b782c1b6acf14b5ef6e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed against origin/master 39790af48 after folding #2918, #2919 and #2920 with #2910, #2908, #2907 and #2909; prose matches shipped behavior.",
-          "reviewed_code_fingerprint": "47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862",
-          "reviewed_diff_fingerprint": "1135cb2d52aafdc6cedf1d28d554316e012123ff1f1ed104fa2b8d65119db260",
-          "spec_material_hash": "74b2b647877eff2eb2ed816cf404ee720a2ff359663229413fbe62bd7541bfda"
+          "reason": "Added staged PR source verdict contract and readiness_profile::PR_VERDICT_WORKFLOW_DIGEST interface documentation for #2916 while preserving all #2939/#2879/#2910 interface contracts.",
+          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
+          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
+          "spec_material_hash": "c25d360ffb23866ff9e83f41148ceba37a79298a426a5611017477377916d878"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed against origin/master 39790af48 after folding #2918, #2919 and #2920 with #2910, #2908, #2907 and #2909; prose matches shipped behavior.",
-          "reviewed_code_fingerprint": "47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862",
-          "reviewed_diff_fingerprint": "1135cb2d52aafdc6cedf1d28d554316e012123ff1f1ed104fa2b8d65119db260",
+          "reason": "Controller release, live workflow activation, and policy-owner branch-protection enforcement remain separately governed after this staging PR; post-#2939 release/recovery operations prose preserved intact.",
+          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
+          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed against origin/master 39790af48 after folding #2918, #2919 and #2920 with #2910, #2908, #2907 and #2909; prose matches shipped behavior.",
-          "reviewed_code_fingerprint": "47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862",
-          "reviewed_diff_fingerprint": "1135cb2d52aafdc6cedf1d28d554316e012123ff1f1ed104fa2b8d65119db260",
-          "spec_material_hash": "5ca6a9f83bfbe61a30e2973e7171912e97e4b8e9fe8b92ee9a3e6371c31dc86f"
+          "reason": "Documented #2916 staged PR verdict read-only evidence boundaries and forge enforcement separation alongside #2248 and #2939 security boundaries.",
+          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
+          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
+          "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2910 release CLI parity docker container root-owned scratch cleanup",
+      "title": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)",
       "todo_ids": [
-        "bugs_01mb7qhdwd8z0apg"
+        "cicd_01mb9xt9329y8ngw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798843472Z"
+      "updated_at": "1798853734Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:449983a8e37c1ac13565c9ba3a58652315c65dc8f3f109ff3da83da0c6975d58",
+      "artifact_hash": "sha256:4e7caa0950fa03efbbe5849872b97e429f385c0d330c5ab059256e098d09d48e",
       "checks": [
         {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "clippy_release_cli_parity",
-          "status": "passed"
-        },
-        {
-          "name": "red_baseline_2910",
-          "status": "passed"
-        },
-        {
-          "name": "release_cli_parity_2849_4_of_4",
+          "name": "fmt",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB7T7TE15KMVNYP80T77VV1V",
+            "detail": "trajectory:branch_01MB9XXFB7JKFQBG1TSETPVY0R",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1590,78 +1537,88 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB7T7TE15KMVNYP80T77VV1V": {
+          "branch_01MB9XXFB7JKFQBG1TSETPVY0R": {
             "evidence_only": true,
-            "id": "branch_01MB7T7TE15KMVNYP80T77VV1V",
-            "intent_id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+            "id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --locked --offline --test release_cli_parity_2849",
+                "action": "trajectory.record",
+                "command": "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "assets/tools/verify_release_cli_parity.sh",
-                  "tests/release_cli_parity_2849.rs",
-                  "assets/tools/verify_release_cli_parity.sh",
-                  "tests/release_cli_parity_2849.rs",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".github/workflows/ci.yml",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/fixtures/ci-pr-verdict-2916.yml",
+                  ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "RED baseline reproduced exact rm Permission denied in EXIT trap when --user omitted; GREEN passed 4/4 tests in tests/release_cli_parity_2849.rs, 0 clippy warnings, 0 fmt diffs, verify_research_packages.py OK, .github/workflows/release.yml unchanged."
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
                 ],
                 "proof_refs": [
-                  "red_baseline_2910",
-                  "release_cli_parity_2849_4_of_4",
-                  "cargo_fmt",
-                  "clippy_release_cli_parity"
+                  "fmt"
                 ],
                 "scope": [
-                  "assets/tools/verify_release_cli_parity.sh",
-                  "tests/release_cli_parity_2849.rs"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/fixtures/ci-pr-verdict-2916.yml"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
+                ]
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "cargo fmt --all -- --check && CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --test release_cli_parity_2849 --all-features -- -D warnings",
-        "cargo test --locked --offline --test release_cli_parity_2849"
+        "decapod govern project-check --refresh-specs",
+        "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs"
       ],
       "destination": "pull request",
       "evidence": [
-        "RED baseline reproduced exact rm Permission denied in EXIT trap when --user omitted; GREEN passed 4/4 tests in tests/release_cli_parity_2849.rs, 0 clippy warnings, 0 fmt diffs, verify_research_packages.py OK, .github/workflows/release.yml unchanged."
+        "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
       ],
       "inspected_files": [
-        "assets/tools/verify_release_cli_parity.sh",
-        "tests/release_cli_parity_2849.rs"
+        ".github/workflows/ci.yml",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
-      "intent_id": "intent:change_01MB7T7T6TXJMBN8HPK62495VK",
+      "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
       "modified_files": [
         ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "assets/tools/verify_release_cli_parity.sh",
-        "tests/release_cli_parity_2849.rs"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml"
       ],
       "next_transitions": [
-        "Commit #2910, merge #2908 via --no-ff, await #2907/#2909 SHA",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "assets/tools/verify_release_cli_parity.sh",
-        "tests/release_cli_parity_2849.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml"
       ],
-      "run_id": "branch_01MB7T7TE15KMVNYP80T77VV1V",
-      "schema_version": "1.1.0",
+      "run_id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+      "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb7qhdwd8z0apg",
+      "task_id": "cicd_01mb9xt9329y8ngw",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
+      ]
     }
   },
   "legacy_digests": {

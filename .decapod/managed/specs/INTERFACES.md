@@ -800,6 +800,20 @@ RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds ca
 
 ## Source-Merge Full GitHub Actions Verdict Gate Contracts (#2248)
 
+The staged `PR source verdict` job (#2916) binds the event head, base and
+checkout to the tested CI context. It checks the current pull request and
+master tip after reading the applicable job results and latest matching
+attempts of the constitution, standalone validation and documentation
+workflows. A push or dispatch gets a distinct name even if GitHub skips it.
+
+`readiness_profile::PR_VERDICT_WORKFLOW_DIGEST` admits the exact bytes of
+`tests/fixtures/ci-pr-verdict-2916.yml` only at `.github/workflows/ci.yml`.
+The active workflow and rules remain unchanged. Once a controller with this
+digest ships, activation requires a separate change to the workflow and
+inventory. Observe the job on a real PR before the policy owner adds it to
+the required checks for Actions app 15368. Keep signing, approvals and
+freshness checks in force.
+
 The shadow interface in `src/decapod/core/source_merge_verdict.rs` takes two
 `ShadowBatch` observations and a `SourceMergeVerdictRequest`. Each ordered
 `ShadowContribution` identifies a PR, its direct dependencies, exact head,
@@ -4455,7 +4469,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
+- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

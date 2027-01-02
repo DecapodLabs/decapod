@@ -314,6 +314,15 @@ Exercise `mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shado
 
 ## Source-Merge Full GitHub Actions Verdict Verification (#2248)
 
+For #2916, verify that the staged workflow appends one job to the exact live
+source graph. Compare its direct dependencies and metadata classification
+with the source profile. The regression test executes the embedded verdict
+against a full source run, a run without migrations or integration shards
+and a version-only release. Omit each dependency, try each non-success state,
+substitute a push for a companion PR run and move the head or base. Each
+negative case must fail. Proving enforcement requires a separate live test
+with successful push checks and a queued PR obligation.
+
 - **Regression & negative-control suite (`tests/source_merge_full_actions_verdict_2248.rs`)**:
   - `pr_2243_scenario_blocks_source_merge_when_integration_job_unassigned_and_branch_rules_narrow`: reproduces the exact PR `#2243` gap (all 5 push workflows green, narrow `master` branch rules green on `Tests (core)` and `Supabase consumer (offline fixtures)`, while PR workflow `Tests (integration)` is unassigned/queued) across both `OrdinarySourceMerge` and `ManualMerge`, verifying `merge_admitted = false`, `branch_rules_cover_full_actions_gate = false`, preserved `push`/`pull_request` timing records, and `UnassignedOrQueuedRequiredJob` + `BranchRuleGapBeforeFullVerdict` + `IncompletePullRequestWorkflow` blockers.
   - `full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider`: verifies complete App `15368` PR workflow completion with exact `(head_sha, base_sha, attempt, completed_at)` admits source merge cleanly (`merge_admitted = true`, 0 blockers) while substituting an unrelated provider app (`99999`) fails closed (`UnrelatedCheckProviderRejected`).
@@ -3601,7 +3610,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
+- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
