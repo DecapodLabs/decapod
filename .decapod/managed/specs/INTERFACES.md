@@ -1,3 +1,15 @@
+## Remote Tag Drift & Blocker Output (#2582), Reconcile-Merge Consolidation CLI (#2830) & Slot Release Interfaces (#2948)
+
+- **Remote tag drift diagnostics & text blocker formatter (`#2582`)**:
+  - `src/decapod/core/snapshot_provider/snapshot.rs`: `describe_remote_tag_drift` emits `REMOTE_TAGS_UNFETCHED` with sampled unfetched `refs/tags/*` names and `git fetch origin --tags` guidance when only remote-only tags differ, and explicitly labels `local unpublished tag(s)` and `mismatched object IDs` otherwise.
+  - `src/decapod/core/validation_runtime.rs`: exports `pub fn format_blockers_text(blockers: &[Blocker]) -> Vec<String>`, invoked by `run_validate_command_remote` in text mode while `--format json` continues emitting the complete per-obligation `readiness.blockers` array.
+- **Audited workstream consolidation CLI & schema contracts (`#2830`)**:
+  - CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `docs/agent/command-contracts.md`): `decapod govern artifacts reconcile-merge [--allow-dropped-spec-headings] [--consolidate-workstreams --primary <CHANGE_ID> --absorbed <CHANGE_ID> --reason <REASON>]`. Clap enforces `--primary`, `--absorbed`, and `--reason` whenever `--consolidate-workstreams` is passed.
+  - Public Rust API (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`): exports `WorkstreamConsolidation`, `GovernanceDocument.consolidations` (omitted from JSON when empty for backwards compatibility), `ConsolidateWorkstreamsRequest`, and `ReconcileMergeOptions.consolidate_workstreams`.
+  - Fail-closed diagnostic codes: `GOVERNANCE_MERGE_AUTHORITY_CONFLICT` (default refusal with exact opt-in hint), `GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`, `GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`, and `GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`.
+- **Host validation slot release helper (`#2948`)**:
+  - `src/decapod/core/validate_slot.rs`: exports `pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool`, enforced structurally prior to `run_current_workbranch_readiness_with` in `src/decapod/validation_scope.rs` and verified end-to-end in `tests/local_preflight_2848.rs`.
+
 ## Participant Reconciliation, Conformance Inventory & Target-Applicability Interfaces (#2956)
 
 - **Public read-only Rust API (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
@@ -4477,7 +4489,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Repository signal fingerprint: `7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

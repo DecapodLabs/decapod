@@ -1409,6 +1409,11 @@
       "id": "chk-2956-participant-reconciliation",
       "summary": "Add read-only participant reconciliation, pre-reduction conformance inventory, historical vs current target applicability separation, living specs, and regression tests for #2956",
       "input_digest": "sha256:329f9641080605a82c6f30329746c8183213939392b2d00e044cf132c8941c97"
+    },
+    {
+      "id": "chk-2956-merge-471beda45",
+      "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
+      "input_digest": "sha256:7ad615e6a1532847239b55bd7bbfe14f6c400f6dc9e7f7b027576222f116de3d"
     }
   ],
   "intents": {

@@ -1,3 +1,9 @@
+## Fail-Closed Tag Drift (#2582), Workstream Consolidation Custody (#2830) & Slot Isolation Boundaries (#2948)
+
+- **Strict remote tag equality without silent mutation (`#2582`, `src/decapod/core/snapshot_provider/snapshot.rs`)**: `verify_remote_tags` never silently ignores remote tag drift, never mutates local Git refs behind the caller's back, and continues rejecting unfetched remote tags (`wrong_remote_ref_base_tags_and_midflight_race_never_adopted`), unauthorized local tags, and rewritten tag object IDs fail-closed. Only exact remote-only subsets emit the `git fetch origin --tags` hint; local unpublished and mismatched tags never misguide operators into fetching.
+- **Fail-closed workstream consolidation custody (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Default `reconcile-merge` always rejects distinct unaccepted workstreams (`GOVERNANCE_MERGE_AUTHORITY_CONFLICT`). Explicit `--consolidate-workstreams` refuses empty reasons (`GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`), mismatched `HEAD`/`MERGE_HEAD` identities (`GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`), conflicting `target_base`, conflicting claim edits, dropped Living Specs headings (`SPEC_HEADING_REGRESSION`), or any parent lacking an unbroken `inspect_checkpoint_history` chain (`GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`), always clears `sections["validation"]` so proof must be re-established on the merged tree, and preserves `ours.checkpoints` verbatim while recording an immutable `WorkstreamConsolidation` audit trail.
+- **Scoped OS `flock` slot release (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**: Releasing the host-local compute slot via `release_before_remote_wait` occurs strictly after local preflight succeeds and strictly before remote provider polling, never weakens local validation serialization in `run_validate_command_local`, clears lockfile metadata before `std::process::exit(1)` on fast-fail gates, and preserves `INV-DAEMONLESS` (pure OS kernel `flock`, zero background daemons).
+
 ## Participant Reconciliation Non-Authority, Independence & Restricted-Evidence Boundaries (#2956)
 
 - **Zero authority elevation, zero cross-participant inference, and zero restricted-evidence leakage (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
@@ -2324,7 +2330,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Repository signal fingerprint: `7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
