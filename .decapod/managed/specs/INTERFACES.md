@@ -1,3 +1,12 @@
+## Per-Attempt Execution Telemetry & Coverage Interfaces (#2957)
+
+- **Additive wire-compatible `decapod.execution-telemetry.v1` contracts (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - `TelemetryProjectionQuery`: adds optional `#[serde(default)] pub run_id: Option<String>` (also parsed from `GET /observe/v1/telemetry?run_id=...`).
+  - `TelemetryEventSample` (now `Default`): adds optional `run_id`, `loop_id`, `attempt`, `operation_key`, `retry_of_event_id`, `receipt_ref`, and `declared_proof_refs` (`#[serde(default)]`).
+  - `UsefulWorkRatio`: adds `eligible_population: u64`, `uncovered_scope_count: u64`, and `ratio_status: String` (`available | unavailable_zero_denominator | unavailable_missing_denominator`), keeping `ratio_verified_per_human_attention: None` on zero or missing denominators.
+  - `ExecutionTelemetryProjection`: adds `declared_attempts_observed: u64`, `independently_evidenced_attempts: u64`, `disputed_attempts: u64`, and `count_differences_by_reason: BTreeMap<String, u64>`.
+  - Bounded integrity/reason codes: `uncorroborated_declared_claim`, `declared_proof_ref_uncorroborated`, `duplicate_event_id`, `conflicting_attempt_record`, `mismatched_task_join`, `unresolved_task_binding`, `mismatched_run_join`, `unresolved_run_binding`, `mismatched_source_join`, `unresolved_source_head_binding`, `partial_or_cancelled_run`, and `GOVERNANCE_DOCUMENT_MISSING`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4469,7 +4478,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

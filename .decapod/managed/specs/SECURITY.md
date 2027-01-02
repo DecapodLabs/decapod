@@ -1,3 +1,10 @@
+## Non-Authoritative Telemetry Attribution & Anti-Inflation Boundaries (#2957)
+
+- **Zero self-attestation credit, zero scope inheritance, and fail-closed conflict handling (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`)**:
+  - Declared trajectory loops carrying non-empty string `proof_refs` can never credit `verified_useful_work_numerator` or `recovery_transitions`; only independently verified/witnessed records bound to the exact attempt and matching candidate revision earn credit, while declared activity remains visible for diagnostic effort accounting.
+  - Unbound task, run, or candidate head fields never inherit the caller's query filter, `plan.todo_ids[0]` list order, or current `HEAD`; out-of-scope events never consume attempt IDs or suppress in-scope records; conflicting copies remain disputed (`conflicting_attempt_record`) and excluded from verified work regardless of input order; unordered pairs and unrelated operations cannot manufacture recovery counts; and upstream pagination limits or missing sources always survive in `coverage` (`has_more`, `partial_response`, `TotalsSemantics::Capped`/`Unknown`).
+  - `observe.telemetry` across library, CLI, RPC, and HTTP remains strictly read-only (`read_only = true`, `authoritative = false`), performs zero repository/SQLite writes, and confers zero admission or publication authority.
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2317,7 +2324,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

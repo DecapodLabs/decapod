@@ -1,3 +1,13 @@
+## Per-Attempt Verified Work & Scoped Recovery Telemetry Architecture (#2957)
+
+- **Canonical attempt reconciliation across timeline, governance, witnessed-path, and SQLite verification readers (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - Replaces `gov-loop:<loop_id>` loop-only keying and bare `proof_refs` self-attestation in `inspect_governance_for_samples` with canonical `(run_id, task_id, loop_id, attempt)` attempt identity (`canonical_attempt_key`) shared identically with `sample_from_timeline_entry`, `load_observed_path_witness_metadata`, and read-only `inspect_sqlite_verification_samples`.
+  - Applies `task_id` and `run_id` scope filters strictly before identity consumption so out-of-scope records never suppress in-scope attempts, and refuses to infer missing task, run, or candidate head bindings from `plan.todo_ids[0]` list order, live `HEAD`, or query filters (`unresolved_task_binding`, `unresolved_run_binding`, `unresolved_source_head_binding`).
+  - Reconciles multi-reader observations per canonical attempt order-independently in a `BTreeMap`: collapses exact repeats (`duplicate_event_id`), joins complementary declared + independent witness records for the exact same non-failing attempt into one verified outcome, and flags conflicting outcome/revision copies as disputed (`conflicting_attempt_record`, `disputed_attempts`) while excluding them from `verified_useful_work_numerator`.
+- **Scoped recovery linking, exact bucket-sum conservation, and upstream coverage survival (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`)**:
+  - Replaces the global `prev_failed` flag with per-operation failure state (`active_failures_by_op`, `recorded_failed_event_ids`) requiring an applicable independent passing verification linked via `retry_of_event_id` or strict attempt/timestamp ordering within the same logical operation scope; increments `recovery_transitions` strictly in the completing attempt's bucket so every top-level counter equals the exact sum across `series` (including `"unbucketed:no_timestamp"`).
+  - Propagates upstream `project_activity_timeline` pagination (`has_more`, `partial_response`, `totals_semantics`), history gaps, and missing-source diagnostics (`GOVERNANCE_DOCUMENT_MISSING`) into `ExecutionTelemetryProjection.coverage` and `pagination`, and preserves zero/missing denominators as explicit unavailable ratios (`ratio_status`).
+
 ## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
 - **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
@@ -3653,7 +3663,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

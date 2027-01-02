@@ -368,6 +368,7 @@ pub fn dispatch_observe_http_request(
                     limit,
                     bucket_seconds,
                     task_id: params.get("task_id").cloned(),
+                    run_id: params.get("run_id").cloned(),
                     expected_repo_id: params
                         .get("repo_id")
                         .cloned()

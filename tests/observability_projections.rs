@@ -6376,3 +6376,318 @@ backend = "sidecar"
                 && d.category == DiagnosticCategory::Denied)
     );
 }
+
+#[test]
+fn issue_2957_reuse_loop_name_plan_order_omitted_binding_and_head_advance_scopes() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+
+    // Remove the fixture's generic verification rows so exact loop-attempt counts are crisp.
+    conn.execute("DELETE FROM events WHERE stream = 'verification'", [])
+        .unwrap();
+
+    // Record independent verification passes reusing loop name `verify_loop` across
+    // TWO distinct tasks/runs (`task_01`/`run_01` and `task_02`/`run_02`) on commit A.
+    let ver_task1 = json!({
+        "candidate_sha": sha_a,
+        "record_id": "rec_t1_a2",
+        "status": "passed",
+        "task_id": "task_01",
+        "run_id": "run_01",
+        "loop_id": "verify_loop",
+        "attempt": 2,
+        "recorded_at": "2026-12-10T10:02:00Z"
+    });
+    let ver_task2 = json!({
+        "candidate_sha": sha_a,
+        "record_id": "rec_t2_a2",
+        "status": "passed",
+        "task_id": "task_02",
+        "run_id": "run_02",
+        "loop_id": "verify_loop",
+        "attempt": 2,
+        "recorded_at": "2026-12-10T10:01:00Z"
+    });
+    // Insert task_02 FIRST (lower seq) so a buggy reducer consuming IDs before scope filtering
+    // would suppress task_01!
+    conn.execute(
+        "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+         VALUES ('verification', 'ver_t2_2957', '2026-12-10T10:01:00Z', 20, 'validation.completed', ?1, 'decapod_validate', 'commit', ?2)",
+        decapod::params![ver_task2.to_string(), sha_a],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+         VALUES ('verification', 'ver_t1_2957', '2026-12-10T10:02:00Z', 21, 'validation.completed', ?1, 'decapod_validate', 'commit', ?2)",
+        decapod::params![ver_task1.to_string(), sha_a],
+    )
+    .unwrap();
+
+    // Reorder `plan.todo_ids` (`["task_01", "task_02"]` vs `["task_02", "task_01"]`) and omit
+    // `trajectory.task_id` to verify unresolved bindings never inherit plan order or query scope.
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    doc.sections.remove("validation");
+    doc.sections.get_mut("plan").unwrap()["todo_ids"] = json!(["task_01", "task_02"]);
+    let mut traj: TrajectoryArtifact =
+        serde_json::from_value(doc.sections.get("trajectory").unwrap().clone()).unwrap();
+    traj.task_id = None;
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let q_t1_hist = obs::TelemetryProjectionQuery {
+        task_id: Some("task_01".to_string()),
+        run_id: Some("run_01".to_string()),
+        expected_head_sha: Some(sha_a.clone()),
+        ..Default::default()
+    };
+    let proj_order_1 = obs::project_execution_telemetry(&root, &q_t1_hist).unwrap();
+
+    doc.sections.get_mut("plan").unwrap()["todo_ids"] = json!(["task_02", "task_01"]);
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let proj_order_2 = obs::project_execution_telemetry(&root, &q_t1_hist).unwrap();
+
+    // Plan order change does NOT alter any count; unbound trajectory loops do NOT inherit task_01;
+    // task_02's earlier verify_loop does NOT suppress task_01's matching verified outcome!
+    assert_eq!(
+        proj_order_1.total_invocations,
+        proj_order_2.total_invocations
+    );
+    assert_eq!(proj_order_1.useful_work.verified_useful_work_numerator, 1);
+    assert_eq!(proj_order_2.useful_work.verified_useful_work_numerator, 1);
+    assert!(
+        proj_order_1
+            .integrity_findings
+            .iter()
+            .any(|f| f.code == "unresolved_task_binding")
+    );
+    assert!(
+        proj_order_1
+            .integrity_findings
+            .iter()
+            .any(|f| f.code == "mismatched_task_join")
+    );
+
+    // Advance HEAD from commit A to commit B -> query historical scope A vs current scope B!
+    fs::write(
+        root.join("src/lib.rs"),
+        "pub fn alpha() -> u32 {\n    77\n}\n",
+    )
+    .unwrap();
+    git(&root, &["add", "src/lib.rs", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "advance HEAD to B for 2957"]);
+    let sha_b = git(&root, &["rev-parse", "HEAD"]);
+    assert_ne!(sha_a, sha_b);
+
+    let historical = obs::project_execution_telemetry(
+        &root,
+        &obs::TelemetryProjectionQuery {
+            task_id: Some("task_01".to_string()),
+            run_id: Some("run_01".to_string()),
+            expected_head_sha: Some(sha_a),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(historical.useful_work.verified_useful_work_numerator, 1);
+
+    let current_explicit = obs::project_execution_telemetry(
+        &root,
+        &obs::TelemetryProjectionQuery {
+            task_id: Some("task_01".to_string()),
+            run_id: Some("run_01".to_string()),
+            expected_head_sha: Some(sha_b),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        current_explicit.useful_work.verified_useful_work_numerator,
+        0
+    );
+    assert!(
+        current_explicit
+            .integrity_findings
+            .iter()
+            .any(|f| f.code == "mismatched_source_join")
+    );
+
+    let current_implicit = obs::project_execution_telemetry(
+        &root,
+        &obs::TelemetryProjectionQuery {
+            task_id: Some("task_01".to_string()),
+            run_id: Some("run_01".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        current_implicit.useful_work.verified_useful_work_numerator,
+        0
+    );
+}
+
+#[test]
+fn issue_2957_upstream_pagination_missing_source_and_repeated_page_idempotence() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+
+    // Seed several SQLite events so `limit: 2` forces upstream timeline truncation.
+    for i in 1..=6 {
+        let ev_id = format!("ev_page_2957_{i}");
+        conn.execute(
+            "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+             VALUES ('todo', ?1, '2026-12-10T10:10:00Z', ?2, 'task.updated', '{}', 'agent-a', 'task', 'task_01')",
+            decapod::params![ev_id, 50 + i],
+        )
+        .unwrap();
+    }
+
+    let page_q = obs::TelemetryProjectionQuery {
+        after_seq: 0,
+        limit: 2,
+        expected_head_sha: Some(sha_a),
+        ..Default::default()
+    };
+    let p1 = obs::project_execution_telemetry(&root, &page_q).unwrap();
+    let p2 = obs::project_execution_telemetry(&root, &page_q).unwrap();
+    assert!(p1.coverage.has_more);
+    assert!(p1.coverage.partial_response);
+    assert!(p1.pagination.has_more);
+    assert_eq!(p1.coverage.totals_semantics, TotalsSemantics::Capped);
+    // Reading the same page twice cannot inflate or improve counts!
+    assert_eq!(p1.total_invocations, p2.total_invocations);
+    assert_eq!(
+        p1.useful_work.verified_useful_work_numerator,
+        p2.useful_work.verified_useful_work_numerator
+    );
+    assert_eq!(p1.series, p2.series);
+    assert_eq!(p1.coverage.has_more, p2.coverage.has_more);
+
+    // Exact bucket sums hold even on truncated pages!
+    assert_eq!(
+        p1.series.iter().map(|b| b.invocations).sum::<u64>(),
+        p1.total_invocations
+    );
+    assert_eq!(
+        p1.series
+            .iter()
+            .map(|b| b.recovery_transitions)
+            .sum::<u64>(),
+        p1.recovery_transitions
+    );
+
+    // Missing governance.json source must surface explicitly in coverage.missing_fields!
+    fs::remove_file(root.join(GOVERNANCE_PATH)).unwrap();
+    let missing_gov =
+        obs::project_execution_telemetry(&root, &obs::TelemetryProjectionQuery::default()).unwrap();
+    assert!(missing_gov.coverage.partial_response);
+    assert!(
+        missing_gov
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "GOVERNANCE_DOCUMENT_MISSING")
+    );
+}
+
+#[test]
+fn issue_2957_cli_and_rpc_parity_with_witnessed_success_and_zero_mutations() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    let gov_before = fs::read(root.join(GOVERNANCE_PATH)).unwrap();
+    let db_before = fs::read(&db_path).unwrap();
+    let src_before = fs::read(root.join("src/lib.rs")).unwrap();
+
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+    let cli_out = Command::new(&bin)
+        .current_dir(&root)
+        .args([
+            "observe",
+            "telemetry",
+            "--task-id",
+            "task_01",
+            "--expected-head-sha",
+            &sha_a,
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe telemetry");
+    assert!(
+        cli_out.status.success(),
+        "cli observe telemetry failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_proj: obs::ExecutionTelemetryProjection =
+        serde_json::from_slice(&cli_out.stdout).unwrap();
+
+    let rpc_params = serde_json::to_string(&json!({
+        "task_id": "task_01",
+        "expected_head_sha": sha_a
+    }))
+    .unwrap();
+    let rpc_out = Command::new(&bin)
+        .current_dir(&root)
+        .args(["rpc", "--op", "observe.telemetry", "--params", &rpc_params])
+        .output()
+        .expect("run decapod rpc observe.telemetry");
+    assert!(
+        rpc_out.status.success(),
+        "rpc observe.telemetry failed: {}",
+        String::from_utf8_lossy(&rpc_out.stderr)
+    );
+    let rpc_env: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+    assert_eq!(rpc_env["success"], true);
+    let rpc_proj: obs::ExecutionTelemetryProjection =
+        serde_json::from_value(rpc_env["result"].clone()).unwrap();
+
+    // Includes at least one fully verified/witnessed success (catches blanket rejection!).
+    assert!(cli_proj.read_only);
+    assert!(!cli_proj.authoritative);
+    assert!(cli_proj.useful_work.verified_useful_work_numerator >= 1);
+    assert!(cli_proj.independently_evidenced_attempts >= 1);
+    assert!(cli_proj.operational_diagnostics.proof_freshness.fresh >= 1);
+
+    // Exact CLI vs RPC parity on counts, reasons, freshness, coverage, and buckets!
+    assert_eq!(cli_proj.total_invocations, rpc_proj.total_invocations);
+    assert_eq!(
+        cli_proj.useful_work.verified_useful_work_numerator,
+        rpc_proj.useful_work.verified_useful_work_numerator
+    );
+    assert_eq!(cli_proj.recovery_transitions, rpc_proj.recovery_transitions);
+    assert_eq!(
+        cli_proj.count_differences_by_reason,
+        rpc_proj.count_differences_by_reason
+    );
+    assert_eq!(
+        cli_proj.operational_diagnostics.proof_freshness,
+        rpc_proj.operational_diagnostics.proof_freshness
+    );
+    assert_eq!(cli_proj.coverage.has_more, rpc_proj.coverage.has_more);
+    assert_eq!(
+        cli_proj.coverage.totals_semantics,
+        rpc_proj.coverage.totals_semantics
+    );
+    assert_eq!(cli_proj.series, rpc_proj.series);
+
+    // Zero repository or SQLite mutations across CLI and RPC reads!
+    assert_eq!(fs::read(root.join(GOVERNANCE_PATH)).unwrap(), gov_before);
+    assert_eq!(fs::read(&db_path).unwrap(), db_before);
+    assert_eq!(fs::read(root.join("src/lib.rs")).unwrap(), src_before);
+}

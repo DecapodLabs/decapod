@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "accepted_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1375,6 +1375,7 @@
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
+      "trajectory:ebe62d2850b25cf0": "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands.",
       "trajectory:ec49216a39e5bf93": "The config decision is cooperative; its author and agent labels are not authenticated.",
       "trajectory:ecfec9650d4ed288": "Independent standalone validation exposed four stale generated release-bound entrypoints; supported init refresh changed headers only, required graph preserved.",
       "trajectory:f000bb05667cb46e": "No actual four-target release artifact build is scheduled by ordinary source preflight;1049 latency improvement remains unmeasured",
@@ -1386,57 +1387,51 @@
     }
   },
   "change": {
-    "id": "change_01MB9XXF4ACMEAM3HAEZRFBJS8",
-    "base_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "id": "change_01MBB69N9Y65A0N0MHTDKVZRCC",
+    "base_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "target_base": "origin/master"
   },
   "claims": {
-    "stage-pr-verdict-2916": {
-      "statement": "The staged PR-only verdict fixture in tests/fixtures/ci-pr-verdict-2916.yml appends one PR source verdict job atop the unchanged #2642 CI workflow graph, is admitted strictly at .github/workflows/ci.yml via readiness_profile::PR_VERDICT_WORKFLOW_DIGEST, rejects incomplete, non-PR, stale-head, or stale-base evidence, and makes zero live workflow or branch-protection changes.",
-      "falsifier": "PR_VERDICT_WORKFLOW_DIGEST disagrees with tests/fixtures/ci-pr-verdict-2916.yml, alters any existing ci.yml job or active workflow/rulesets, or admits missing, failed, cancelled, queued, skipped-required, push-substituted, or stale head/base observations.",
+    "claim-2957-per-attempt-verified-telemetry": {
+      "statement": "Execution telemetry deduplicates attempts across timeline, governance, witnessed-path, and SQLite verification readers by canonical attempt identity, credits verified useful work and scoped linked recovery strictly once per independently evidenced attempt matching scope and candidate revision, keeps conflicting copies disputed, enforces exact bucket sums and zero-denominator unavailability, propagates upstream pagination and missing-source coverage, and preserves CLI/RPC read-only parity without repository mutations.",
+      "falsifier": "Bare string proof_refs credit verified work, repeated copies double-count, conflicting copies are not disputed, out-of-scope rows suppress matching rows, unbound records inherit query scope or plan order, unrelated passes increment recovery, bucket sums diverge from totals, zero denominator returns a fabricated ratio, upstream truncation disappears, or CLI/RPC mutate repository files.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "src/decapod/core/observability_projections/telemetry.rs::tests::issue_2957_scope_filtering_before_id_consumption_and_no_unbound_inheritance",
+        "src/decapod/core/observability_projections/telemetry.rs::tests::issue_2957_scoped_recovery_unrelated_op_unordered_pair_and_bucket_totals",
+        "tests/observability_projections.rs::issue_2957_cli_and_rpc_parity_with_witnessed_success_and_zero_mutations",
+        "tests/observability_projections.rs::issue_2957_reuse_loop_name_plan_order_omitted_binding_and_head_advance_scopes",
+        "tests/observability_projections.rs::issue_2957_upstream_pagination_missing_source_and_repeated_page_idempotence",
+        "tests/trajectory_cli.rs::issue_2957_two_attempt_loop_counts_verified_work_and_recovery_once"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "stage-pr-verdict-2916-ed6a9afe5",
-      "summary": "Stage PR-only verdict fixture (47adbf57...), PR_VERDICT_WORKFLOW_DIGEST, regression tests, v0.209.2 managed projections, and living specs atop post-#2939/v0.209.2 master (ed6a9afe5) with full Git history; live workflows and rulesets untouched.",
-      "input_digest": "sha256:704ff1c6fd920a8c6cc14e9088f67ae175e7b5162aeec302655a0df32354ceb8",
-      "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
-      ]
+      "id": "chk-2957-per-attempt-telemetry",
+      "summary": "Implement canonical per-attempt verified work and scoped recovery accounting, conflict dispute handling, exact bucket sums, upstream coverage propagation, living specs, and regression tests for #2957",
+      "input_digest": "sha256:1388368cce651ce06938c442303d215043d82339e64361558c798301393af1bb"
     }
   ],
   "intents": {
-    "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8": {
+    "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml",
-        ".decapod/managed/specs",
-        ".decapod/config.toml"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
-      "refined_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "raw_intent": "Count verified work and recovery once per independently evidenced attempt (#2957)",
+      "refined_intent": "Count verified work and recovery once per independently evidenced attempt (#2957)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1449,7 +1444,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "intent": "Deduplicate attempts across timeline and governance representations by canonical attempt identity, require independent verification bound to exact attempt and revision before crediting verified useful work, filter scope before ID consumption, track linked per-operation recovery in completing bucket, reconcile totals with bucket sums, and propagate upstream timeline coverage and zero-denominator unavailability.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1457,56 +1452,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Staged PR verdict adds only a next-hop digest constant, offline test, and fixture without changing runtime architecture or live workflows; post-#2939 architecture prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "dd8bc7ffcd1a1ed9e94dcce340553f0ffd108c87eefb6b782c1b6acf14b5ef6e"
+          "reason": "Updated .decapod/managed/specs/ARCHITECTURE.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
+          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
+          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
+          "spec_material_hash": "dad2e1f0574dd2fb1508c23842aaa404392abb05c3c52560ceec705a93200aef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added staged PR source verdict contract and readiness_profile::PR_VERDICT_WORKFLOW_DIGEST interface documentation for #2916 while preserving all #2939/#2879/#2910 interface contracts.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "c25d360ffb23866ff9e83f41148ceba37a79298a426a5611017477377916d878"
+          "reason": "Updated .decapod/managed/specs/INTERFACES.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
+          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
+          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
+          "spec_material_hash": "cd950d04da8fd2e06e217bc7f6e0eb78121fe23a20e328cfd61c50be299ec6bd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Controller release, live workflow activation, and policy-owner branch-protection enforcement remain separately governed after this staging PR; post-#2939 release/recovery operations prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
+          "reason": "No deployment, operational runtime topology, or SLA change; read-only telemetry projection semantics only (#2957)",
+          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
+          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2916 staged PR verdict read-only evidence boundaries and forge enforcement separation alongside #2248 and #2939 security boundaries.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
+          "reason": "Updated .decapod/managed/specs/SECURITY.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
+          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
+          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
+          "spec_material_hash": "e4495d9fc5ba99c4b2f763f958ad045bb067385c1680577aa26d3c8dd62d7b13"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)",
+      "title": "Count verified work and recovery once per independently evidenced attempt (#2957)",
       "todo_ids": [
-        "cicd_01mb9xt9329y8ngw"
+        "code_01mbb5q9wcq1etsy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798853734Z"
+      "updated_at": "1798893783Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e7caa0950fa03efbbe5849872b97e429f385c0d330c5ab059256e098d09d48e",
+      "artifact_hash": "sha256:f20bcaf34a0d6b9a716f6d8f22c28f3145c0098d4ade27c6442fef6752bd76f8",
       "checks": [
         {
-          "name": "fmt",
+          "name": "rustfmt",
           "status": "passed"
         }
       ],
@@ -1515,20 +1510,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+            "detail": "trajectory:branch_01MBB69NDN4KQ27GTGZX71JX9D",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1537,88 +1532,79 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB9XXFB7JKFQBG1TSETPVY0R": {
+          "branch_01MBB69NDN4KQ27GTGZX71JX9D": {
             "evidence_only": true,
-            "id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "id": "branch_01MBB69NDN4KQ27GTGZX71JX9D",
+            "intent_id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs",
+                "command": "rustfmt --edition 2024 --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml",
+                  "src/decapod/core/observability_projections/telemetry.rs",
+                  "src/decapod/core/observability_projections/timeline.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "tests/trajectory_cli.rs",
+                  "tests/observability_projections.rs",
+                  "src/decapod/core/observability_projections/telemetry.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "tests/trajectory_cli.rs",
+                  "tests/observability_projections.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/Dockerfile.decapod",
-                  "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "fmt"
+                  "rustfmt"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-                ]
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "decapod govern project-check --refresh-specs",
-        "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs"
+        "decapod validate",
+        "rustfmt --edition 2024 --check"
       ],
       "destination": "pull request",
-      "evidence": [
-        "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".github/workflows/ci.yml",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs"
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/telemetry.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
+        "tests/observability_projections.rs",
+        "tests/trajectory_cli.rs"
       ],
-      "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "intent_id": "intent:change_01MBB69N9Y65A0N0MHTDKVZRCC",
       "modified_files": [
-        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/telemetry.rs",
+        "tests/observability_projections.rs",
+        "tests/trajectory_cli.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "root"
       ],
-      "run_id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+      "run_id": "branch_01MBB69NDN4KQ27GTGZX71JX9D",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb9xt9329y8ngw",
+      "task_id": "code_01mbb5q9wcq1etsy",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
