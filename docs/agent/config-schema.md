@@ -681,14 +681,19 @@ Accepted base policy is authoritative: candidate branches cannot weaken `securit
 - **`[supply_chain]` (`#2451`):** Optional repo-local validation gates (`enabled`, `denied_licenses`, `max_cve_severity` requiring signed VEX exceptions, `require_pinned_dockerfile_digests`, `required_provenance_tiers` per release branch/tag pattern, `provenance_file`, `runtime_binding_file`, `trusted_public_key_hex`). Evaluated during `decapod validate` when `enabled = true`.
 - **`[delivery]` (`#2457`):** Optional repo-local `decapod.delivery.policy.v1` declaration (`default_mode` must remain `observe_only`, `global_kill_switch`, and scoped `rules[]` per `(repo_id, ref_pattern, environment)`).
 
-## Agent Routing Preferences (`[agent.routing]`, `#2567`)
+## Agent Routing Preferences (`[agent.routing]`, `#2567`, `#2940`)
 
-Optional repository-level defaults declaring preferred primary, secondary, and tertiary agent harness and model routes. Users may override these defaults locally in Darkmatter UI or inline in prompts (for example `"with antigravity"`). Omitting `[agent]` or `[agent.routing]` is valid with zero warnings and defaults to `orchestrator_policy = "primary_first"`.
+Optional repository-level defaults declaring preferred primary, secondary, and tertiary agent harness and model routes. Users may override these defaults locally in Darkmatter UI or inline in prompts (for example `"with antigravity"`). Omitting `[agent]` or `[agent.routing]` is valid with zero warnings and defaults to `orchestrator_policy = "primary_first"`. Routing preferences are strictly advisory and never change Decapod kernel authority.
 
 - **`orchestrator_policy`**: Optional string defaulting to `"primary_first"`. Allowed values: `"primary_first"` (route prompts straight to the configured primary orchestrator agent) or `"explicit_only"` (require explicit per-prompt or local UI harness selection).
 - **`primary`, `secondary`, `tertiary`**: Optional route slot tables (`AgentRouteTarget`), each with:
   - `harness`: Required non-empty lowercase ASCII slug matching `[a-z0-9._-]+`. Canonical supported harnesses are `"antigravity"`, `"claude"`, `"codex"`, and `"pincher"` (routing directly to NVIDIA NIM and free open-source endpoints); custom/future lowercase ASCII slugs remain accepted.
   - `model`: Optional non-empty trimmed string identifying the preferred model for that harness.
+  - `provider`: Optional lowercase ASCII slug identifying the local/provider API dialect (for example `"openai_compatible"`, `"ollama_compatible"`, or `"custom_loopback"`).
+  - `endpoint`: Optional trimmed endpoint URL (`http://` loopback only when `local_only = true`; non-loopback endpoints require `https://` with zero embedded userinfo or fragments).
+  - `revision`: Optional non-empty trimmed expected model revision pin.
+  - `digest`: Optional canonical `sha256:<64 lowercase hex>` expected model digest pin.
+  - `local_only`: Optional boolean; when `true`, fails closed if `endpoint` is non-loopback (`127.0.0.1`, `localhost`, and `[::1]` only).
 
 ```toml
 [agent.routing]

@@ -323,6 +323,11 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod infer`
 - **Intent:** Inference governance: shape context before model, validate after
 
+### Local Open-Weight Endpoint Qualification (`decapod infer qualify-local`, `#2940`)
+
+- **Strictly read-only & non-authoritative:** `decapod infer qualify-local --endpoint <URL> --model <ID> [--dialect openai|ollama|custom] [--revision <REV>] [--digest sha256:<HEX>] [--timeout-ms <MS>] [--probe-only] [--format json|text]` runs pre-startup with zero `.decapod/` writes, zero session requirements, and always emits `is_observation_only: true`, `grants_authority: false`, `grants_readiness: false`, and `kernel_authority_unchanged: true`.
+- **Loopback-only, no silent fallback, credential-isolated:** Accepts only `http://` loopback targets (`127.0.0.1`, `localhost`, `[::1]`), refuses HTTP `3xx` redirects, enforces bounded request/response byte caps and timeouts, never transmits ambient cloud API keys, and strips model-emitted self-authorization assertions (`publication_ready`, `grants_authority`, `grants_readiness`).
+
 ## `decapod trace`
 - **Intent:** Local trace management
 

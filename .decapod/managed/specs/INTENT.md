@@ -1,3 +1,10 @@
+## First-Party Local Open-Weight Inference Qualification Without Changing Kernel Authority (#2940)
+
+Qualifies optional, offline-first, loopback-only local open-weight model endpoints inside Decapod while preserving strict separation between generative model assistance and deterministic kernel authority (`#2940`):
+
+- **Strictly non-authoritative local inference observations (`src/decapod/core/local_inference.rs`, `src/decapod/core/http_transport.rs`, `src/decapod/core/model_assets.rs`)**: Introduces a model-neutral loopback-only qualification and advisory client supporting OpenAI-compatible (`/v1/models`, `/v1/chat/completions`), Ollama-compatible (`/api/tags`, `/api/show`, `/api/chat`), and custom loopback runtimes. Every model identity observation, capability report, and generative output is stamped `is_observation_only = true`, `grants_authority = false`, `grants_readiness = false`, `WorkKind::GenerativeAssistance`, `TypedEvidenceState::Proposed`, and `KnowledgeStatus::InferredHypothesized`, with model-emitted self-authorization assertions (`publication_ready`, `grants_authority`, `grants_readiness`, `bypass_validation`) stripped before returning.
+- **Backward-compatible `[agent.routing]` local target fields & read-only `decapod infer qualify-local` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`)**: Extends `AgentRouteTarget` additively with optional `provider`, `endpoint`, `revision`, `digest`, and `local_only` fields (preserving byte-identical parsing and serialization for existing configurations while failing closed on non-loopback `local_only = true` endpoints or invalid `sha256:` digests), and adds read-only pre-startup `decapod infer qualify-local` performing zero `.decapod/` writes and zero kernel authority changes.
+
 ## Inline Remote-CI Lease Heartbeat (#2907), Merge Spec Heading Regression Detection (#2909) & Formal Factory Normalization Polish (#2898)
 
 Hardens long-running remote validation custody, merge-time Living Specs integrity, and Ring-0 path/pattern normalization without adding background daemons or weakening fail-closed boundaries:
@@ -2347,16 +2354,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 876 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (407)
-- Core modules: 250 | Workflows: 12 | Integration targets: 277
+- Tracked significant codebase files: 878 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (390), `tests/` (408)
+- Core modules: 251 | Workflows: 12 | Integration targets: 278
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `9a61d9d44bdc5f574ec8e7f84b01654f32df573e07cb2dcfd57dadbf4992ceb8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (408 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -826,6 +826,16 @@ pub struct AgentRouteTarget {
     pub harness: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_only: Option<bool>,
 }
 
 impl AgentRouteTarget {
@@ -843,6 +853,86 @@ impl AgentRouteTarget {
                 "[agent.routing.{slot}].model must be a non-empty trimmed string when provided (got {:?})",
                 model
             ));
+        }
+        if let Some(ref provider) = self.provider
+            && !is_valid_harness_slug(provider)
+        {
+            return Err(format!(
+                "[agent.routing.{slot}].provider must be a non-empty lowercase ASCII slug matching [a-z0-9._-]+ (got {:?})",
+                provider
+            ));
+        }
+        if let Some(ref revision) = self.revision
+            && (revision.is_empty()
+                || revision.trim() != revision
+                || revision.chars().any(char::is_control))
+        {
+            return Err(format!(
+                "[agent.routing.{slot}].revision must be a non-empty trimmed string without control characters (got {:?})",
+                revision
+            ));
+        }
+        if let Some(ref digest) = self.digest
+            && !crate::core::model_assets::valid_digest(digest)
+        {
+            return Err(format!(
+                "[agent.routing.{slot}].digest must match sha256:<64 lowercase hex> (got {:?})",
+                digest
+            ));
+        }
+        if let Some(ref endpoint) = self.endpoint {
+            if endpoint.is_empty()
+                || endpoint.trim() != endpoint
+                || endpoint
+                    .chars()
+                    .any(|c| c.is_control() || c.is_whitespace())
+            {
+                return Err(format!(
+                    "[agent.routing.{slot}].endpoint must be a non-empty trimmed URL without whitespace or control characters (got {:?})",
+                    endpoint
+                ));
+            }
+            if self.local_only == Some(true) {
+                crate::core::http_transport::parse_and_validate_loopback_http_url(endpoint)
+                    .map_err(|err| {
+                        format!(
+                            "[agent.routing.{slot}].endpoint must be a loopback http:// URL when local_only = true ({err})"
+                        )
+                    })?;
+            } else {
+                if endpoint.contains('#') {
+                    return Err(format!(
+                        "[agent.routing.{slot}].endpoint must not contain URL fragments (got {:?})",
+                        endpoint
+                    ));
+                }
+                let (is_https, rest) = if let Some(rest) = endpoint.strip_prefix("https://") {
+                    (true, rest)
+                } else if let Some(rest) = endpoint.strip_prefix("http://") {
+                    (false, rest)
+                } else {
+                    return Err(format!(
+                        "[agent.routing.{slot}].endpoint must use http:// or https:// scheme (got {:?})",
+                        endpoint
+                    ));
+                };
+                let authority = rest.split(['/', '?']).next().unwrap_or("");
+                if authority.is_empty() || authority.contains('@') {
+                    return Err(format!(
+                        "[agent.routing.{slot}].endpoint has invalid authority or embedded userinfo (got {:?})",
+                        endpoint
+                    ));
+                }
+                if !is_https
+                    && crate::core::http_transport::parse_and_validate_loopback_http_url(endpoint)
+                        .is_err()
+                {
+                    return Err(format!(
+                        "[agent.routing.{slot}].endpoint non-loopback endpoints must use https:// (got {:?})",
+                        endpoint
+                    ));
+                }
+            }
         }
         Ok(())
     }
@@ -6173,7 +6263,7 @@ pub(crate) struct ImpactCli {
 
 #[derive(clap::Args, Debug)]
 pub(crate) struct InferCli {
-    /// Subcommand: init, validate, or budget
+    /// Subcommand: boundary, init, orientation, validate, budget, or qualify-local
     #[clap(subcommand)]
     pub command: InferCommand,
 }
@@ -6190,6 +6280,36 @@ pub(crate) enum InferCommand {
     Validate(InferValidateCli),
     /// Estimate token budget for a given intent and context
     Budget(InferBudgetCli),
+    /// Qualify a loopback-only local open-weight inference endpoint (read-only, non-authoritative)
+    QualifyLocal(InferQualifyLocalCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct InferQualifyLocalCli {
+    /// Loopback HTTP endpoint base URL (127.0.0.1, localhost, or [::1] only)
+    #[clap(long)]
+    pub endpoint: String,
+    /// Requested model identifier on the local endpoint
+    #[clap(long)]
+    pub model: String,
+    /// Local server API dialect: openai | ollama | custom
+    #[clap(long, default_value = "openai", value_parser = ["openai", "ollama", "custom"])]
+    pub dialect: String,
+    /// Optional expected model revision pin
+    #[clap(long)]
+    pub revision: Option<String>,
+    /// Optional expected model digest pin (sha256:<64 lowercase hex>)
+    #[clap(long)]
+    pub digest: Option<String>,
+    /// Per-request wall-clock timeout in milliseconds
+    #[clap(long, default_value_t = 10_000)]
+    pub timeout_ms: u64,
+    /// Probe model identity and capabilities only without running an advisory smoke request
+    #[clap(long)]
+    pub probe_only: bool,
+    /// Output format: json | text
+    #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+    pub format: String,
 }
 
 #[derive(clap::Args, Debug)]

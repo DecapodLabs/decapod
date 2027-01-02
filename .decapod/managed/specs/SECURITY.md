@@ -1,3 +1,11 @@
+## First-Party Local Open-Weight Inference Security & Authority Isolation Boundaries (#2940)
+
+- **Strict kernel authority invariance (`src/decapod/core/local_inference.rs`)**: Model identity observations, capability declarations, qualification reports, and generative advisory outputs unconditionally enforce `is_observation_only = true`, `grants_authority = false`, `grants_readiness = false`, `WorkKind::GenerativeAssistance`, `TypedEvidenceState::Proposed`, and `KnowledgeStatus::InferredHypothesized`. Self-authorization keys (`publication_ready`, `grants_authority`, `grants_readiness`, `bypass_validation`, `authority_granted`, `admitted_as_proof`) emitted by a local model are stripped/recorded before returning, and kernel admission, prompt safety (`agent_eval`), epistemic claim verification (`epistemic_claims`), egress checks, and config validation produce identical verdicts across no-model, local OpenAI-compatible, local Ollama-compatible, and malformed/failing endpoint regimes.
+- **Loopback-only confinement, no silent remote fallback, zero redirects, and credential isolation (`src/decapod/core/http_transport.rs`, `src/decapod/core/model_assets.rs`, `docs/trust-and-egress-inventory.md`)**:
+  - `parse_and_validate_loopback_http_url` validates every endpoint through `trust_egress::validate_egress_url` plus a strict loopback-only predicate (`127.0.0.1`, `localhost`, `[::1]` only; zero ambient DNS lookup, rejecting remote hosts, `0.0.0.0`, `127.0.0.2`, userinfo, fragments, and non-`http://` schemes).
+  - `LocalEndpointConfig { allow_remote_fallback: true, .. }` fails closed with `RemoteFallbackForbidden` before dialing; HTTP `3xx` redirects are never followed (`RedirectForbidden`); ambient cloud environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `DECAPOD_CLOUD_TOKEN`) are never read, transmitted, or echoed, and credential headers (`Authorization`, `Proxy-Authorization`, `X-Api-Key`) are refused on loopback inference requests.
+  - All outbound TCP dials remain confined inside the existing inventoried sink `src/decapod/core/model_assets.rs` (`connect_loopback_tcp`), preserving 100% `tests/trust_egress_gate.rs` `REVIEWED_OUTBOUND_SOURCE_SINKS` parity.
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2317,8 +2325,8 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `9a61d9d44bdc5f574ec8e7f84b01654f32df573e07cb2dcfd57dadbf4992ceb8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (408 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

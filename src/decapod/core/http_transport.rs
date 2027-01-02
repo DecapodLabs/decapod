@@ -10,9 +10,9 @@
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::{Duration, Instant};
 
 pub const MAX_HEADER_BYTES: usize = 32 * 1024;
@@ -1104,6 +1104,666 @@ fn read_io_error(error: std::io::Error) -> HttpResponse {
             400,
             error_code_json("io_error", &format!("HTTP read failed: {error}")),
         )
+    }
+}
+
+/// Canonical validated loopback-only HTTP URL (`127.0.0.1`, `localhost`, or `[::1]`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatedLoopbackUrl {
+    pub origin: String,
+    pub host: String,
+    pub port: u16,
+    pub authority: String,
+    pub path_and_query: String,
+    pub socket_addrs: Vec<SocketAddr>,
+}
+
+/// Bounded request descriptor for the loopback-only HTTP/1.1 client.
+#[derive(Debug, Clone, Copy)]
+pub struct LoopbackHttpRequest<'a> {
+    pub method: &'a str,
+    pub url: &'a str,
+    pub headers: &'a [(&'a str, &'a str)],
+    pub body: &'a [u8],
+    pub timeout_ms: u64,
+    pub max_request_bytes: usize,
+    pub max_response_bytes: usize,
+}
+
+/// Raw bounded HTTP/1.1 response from a local loopback endpoint.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoopbackHttpResponse {
+    pub status: u16,
+    pub headers: BTreeMap<String, String>,
+    pub body: Vec<u8>,
+}
+
+/// Typed fail-closed errors returned by [`loopback_http_request`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LoopbackHttpError {
+    NonLoopbackEndpointRejected(String),
+    RequestTooLarge {
+        actual: usize,
+        limit: usize,
+    },
+    Cancelled,
+    TimedOut,
+    RedirectForbidden {
+        status: u16,
+        location: Option<String>,
+    },
+    ResponseTooLarge {
+        limit: usize,
+    },
+    MalformedResponse(String),
+    EndpointUnavailable(String),
+}
+
+impl std::fmt::Display for LoopbackHttpError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NonLoopbackEndpointRejected(msg) => {
+                write!(f, "non-loopback endpoint rejected: {msg}")
+            }
+            Self::RequestTooLarge { actual, limit } => {
+                write!(
+                    f,
+                    "loopback HTTP request size {actual} bytes exceeds limit {limit} bytes"
+                )
+            }
+            Self::Cancelled => write!(f, "loopback HTTP request cancelled"),
+            Self::TimedOut => write!(f, "loopback HTTP request timed out"),
+            Self::RedirectForbidden { status, location } => match location {
+                Some(loc) => write!(
+                    f,
+                    "HTTP {status} redirect to '{loc}' refused (redirects are forbidden)"
+                ),
+                None => write!(
+                    f,
+                    "HTTP {status} redirect refused (redirects are forbidden)"
+                ),
+            },
+            Self::ResponseTooLarge { limit } => {
+                write!(f, "loopback HTTP response exceeded limit of {limit} bytes")
+            }
+            Self::MalformedResponse(msg) => write!(f, "malformed loopback HTTP response: {msg}"),
+            Self::EndpointUnavailable(msg) => write!(f, "loopback endpoint unavailable: {msg}"),
+        }
+    }
+}
+
+impl std::error::Error for LoopbackHttpError {}
+
+/// Strictly validate that `url` uses `http://` targeting ONLY loopback
+/// (`127.0.0.1`, `localhost`, or `[::1]`) with zero embedded userinfo,
+/// zero fragments, zero control/whitespace characters, and a valid port.
+pub fn parse_and_validate_loopback_http_url(
+    url: &str,
+) -> Result<ValidatedLoopbackUrl, LoopbackHttpError> {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "empty endpoint URL".to_string(),
+        ));
+    }
+    if trimmed != url {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "endpoint URL must not contain leading or trailing whitespace".to_string(),
+        ));
+    }
+    if trimmed.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "endpoint URL contains whitespace or control characters".to_string(),
+        ));
+    }
+    if trimmed.contains('#') {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "URL fragments are forbidden on loopback endpoints".to_string(),
+        ));
+    }
+    let Some(rest) = trimmed.strip_prefix("http://") else {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "local loopback inference endpoints require the http:// scheme".to_string(),
+        ));
+    };
+
+    // Delegate shared scheme/authority/userinfo/fragment/egress checks to trust_egress.
+    crate::core::trust_egress::validate_egress_url(trimmed, &[])
+        .map_err(LoopbackHttpError::NonLoopbackEndpointRejected)?;
+
+    let (authority, path_and_query) = match rest.find(['/', '?']) {
+        Some(idx) => {
+            let suffix = &rest[idx..];
+            let normalized = if suffix.starts_with('?') {
+                format!("/{suffix}")
+            } else {
+                suffix.to_string()
+            };
+            (&rest[..idx], normalized)
+        }
+        None => (rest, "/".to_string()),
+    };
+    if authority.is_empty() {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "missing host authority".to_string(),
+        ));
+    }
+    if authority.contains('@') {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "embedded userinfo is forbidden".to_string(),
+        ));
+    }
+
+    let (host, port) = if authority.starts_with('[') {
+        let Some(end) = authority.find(']') else {
+            return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+                "malformed IPv6 host authority".to_string(),
+            ));
+        };
+        let host = &authority[..=end];
+        let tail = &authority[end + 1..];
+        let port = if tail.is_empty() {
+            80u16
+        } else {
+            let Some(port_str) = tail.strip_prefix(':') else {
+                return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+                    "invalid suffix after IPv6 host".to_string(),
+                ));
+            };
+            parse_loopback_port(port_str)?
+        };
+        (host, port)
+    } else if let Some((h, port_str)) = authority.split_once(':') {
+        if port_str.contains(':') {
+            return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+                "multiple colons in non-IPv6 authority".to_string(),
+            ));
+        }
+        (h, parse_loopback_port(port_str)?)
+    } else {
+        (authority, 80u16)
+    };
+
+    let host_lower = host.to_ascii_lowercase();
+    let socket_addrs = match host_lower.as_str() {
+        "127.0.0.1" => vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port)],
+        "[::1]" => vec![SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), port)],
+        "localhost" => vec![
+            SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port),
+            SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), port),
+        ],
+        _ => {
+            return Err(LoopbackHttpError::NonLoopbackEndpointRejected(format!(
+                "host '{host}' is not an allowed loopback address (permitted: 127.0.0.1, localhost, [::1])"
+            )));
+        }
+    };
+
+    let canonical_authority = format!("{host_lower}:{port}");
+    Ok(ValidatedLoopbackUrl {
+        origin: format!("http://{canonical_authority}"),
+        host: host_lower,
+        port,
+        authority: canonical_authority,
+        path_and_query,
+        socket_addrs,
+    })
+}
+
+fn parse_loopback_port(port_str: &str) -> Result<u16, LoopbackHttpError> {
+    if port_str.is_empty() || !port_str.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(format!(
+            "invalid port '{port_str}'"
+        )));
+    }
+    let port: u16 = port_str.parse().map_err(|_| {
+        LoopbackHttpError::NonLoopbackEndpointRejected(format!("out-of-range port '{port_str}'"))
+    })?;
+    if port == 0 {
+        return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+            "port 0 is forbidden".to_string(),
+        ));
+    }
+    Ok(port)
+}
+
+/// Execute a bounded, credential-free, non-redirecting HTTP/1.1 request to a
+/// verified loopback endpoint (`127.0.0.1`, `localhost`, or `[::1]` only).
+///
+/// Guarantees:
+/// - Validates URL via `trust_egress::validate_egress_url` plus strict loopback predicate.
+/// - Never reads environment variables or attaches ambient cloud credentials.
+/// - Never follows HTTP `3xx` redirects (fails closed with `RedirectForbidden`).
+/// - Honors `bounded_process::Cancellation`, wall-clock `timeout_ms`,
+///   `max_request_bytes`, and `max_response_bytes`.
+pub fn loopback_http_request(
+    req: &LoopbackHttpRequest<'_>,
+    cancel: &crate::core::bounded_process::Cancellation,
+) -> Result<LoopbackHttpResponse, LoopbackHttpError> {
+    let parsed = parse_and_validate_loopback_http_url(req.url)?;
+    if cancel.is_cancelled() {
+        return Err(LoopbackHttpError::Cancelled);
+    }
+    if req.timeout_ms == 0 {
+        return Err(LoopbackHttpError::TimedOut);
+    }
+    if req.max_request_bytes == 0 {
+        return Err(LoopbackHttpError::RequestTooLarge {
+            actual: req.body.len(),
+            limit: 0,
+        });
+    }
+    if req.max_response_bytes == 0 {
+        return Err(LoopbackHttpError::ResponseTooLarge { limit: 0 });
+    }
+    if !matches!(req.method, "GET" | "POST" | "HEAD") {
+        return Err(LoopbackHttpError::MalformedResponse(format!(
+            "unsupported HTTP method '{}'",
+            req.method
+        )));
+    }
+    if req.body.len() > req.max_request_bytes {
+        return Err(LoopbackHttpError::RequestTooLarge {
+            actual: req.body.len(),
+            limit: req.max_request_bytes,
+        });
+    }
+
+    let mut wire = Vec::with_capacity(256 + req.body.len());
+    wire.extend_from_slice(
+        format!(
+            "{} {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\nConnection: close\r\n",
+            req.method, parsed.path_and_query, parsed.authority
+        )
+        .as_bytes(),
+    );
+    let mut has_content_type = false;
+    for (name, value) in req.headers {
+        let trimmed_name = name.trim();
+        let lower_name = trimmed_name.to_ascii_lowercase();
+        if trimmed_name.is_empty()
+            || trimmed_name.contains(['\r', '\n', ':'])
+            || value.contains(['\r', '\n'])
+        {
+            return Err(LoopbackHttpError::MalformedResponse(
+                "invalid HTTP request header".to_string(),
+            ));
+        }
+        // Never allow ambient or cloud authorization headers on local loopback inference calls.
+        if matches!(
+            lower_name.as_str(),
+            "authorization"
+                | "proxy-authorization"
+                | "x-api-key"
+                | "api-key"
+                | "host"
+                | "connection"
+                | "content-length"
+                | "transfer-encoding"
+        ) {
+            return Err(LoopbackHttpError::NonLoopbackEndpointRejected(format!(
+                "header '{trimmed_name}' is forbidden on credential-isolated loopback requests"
+            )));
+        }
+        if lower_name == "content-type" {
+            has_content_type = true;
+        }
+        wire.extend_from_slice(format!("{trimmed_name}: {}\r\n", value.trim()).as_bytes());
+    }
+    if req.method == "POST" || !req.body.is_empty() {
+        if !has_content_type {
+            wire.extend_from_slice(b"Content-Type: application/json\r\n");
+        }
+        wire.extend_from_slice(format!("Content-Length: {}\r\n", req.body.len()).as_bytes());
+    }
+    wire.extend_from_slice(b"\r\n");
+    wire.extend_from_slice(req.body);
+    if wire.len() > req.max_request_bytes {
+        return Err(LoopbackHttpError::RequestTooLarge {
+            actual: wire.len(),
+            limit: req.max_request_bytes,
+        });
+    }
+
+    let deadline = Instant::now() + Duration::from_millis(req.timeout_ms);
+    let mut stream = connect_any_loopback(&parsed.socket_addrs, deadline, cancel)?;
+    let poll_slice = Duration::from_millis(25);
+    let _ = stream.set_read_timeout(Some(poll_slice));
+    let _ = stream.set_write_timeout(Some(poll_slice));
+
+    write_all_bounded(&mut stream, &wire, deadline, cancel)?;
+
+    let raw = read_http_response_bounded(&mut stream, req.max_response_bytes, deadline, cancel)?;
+    parse_loopback_http_response(&raw, req.max_response_bytes)
+}
+
+fn connect_any_loopback(
+    addrs: &[SocketAddr],
+    deadline: Instant,
+    cancel: &crate::core::bounded_process::Cancellation,
+) -> Result<TcpStream, LoopbackHttpError> {
+    let mut last_err = None;
+    for &addr in addrs {
+        if cancel.is_cancelled() {
+            return Err(LoopbackHttpError::Cancelled);
+        }
+        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+            return Err(LoopbackHttpError::TimedOut);
+        };
+        if remaining.is_zero() {
+            return Err(LoopbackHttpError::TimedOut);
+        }
+        match crate::core::model_assets::connect_loopback_tcp(addr, remaining, cancel) {
+            Ok(stream) => return Ok(stream),
+            Err(err) if err.kind() == std::io::ErrorKind::Interrupted => {
+                return Err(LoopbackHttpError::Cancelled);
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::TimedOut => {
+                return Err(LoopbackHttpError::TimedOut);
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+                return Err(LoopbackHttpError::NonLoopbackEndpointRejected(
+                    err.to_string(),
+                ));
+            }
+            Err(err) => {
+                last_err = Some(err);
+            }
+        }
+    }
+    Err(LoopbackHttpError::EndpointUnavailable(
+        last_err
+            .map(|e| e.to_string())
+            .unwrap_or_else(|| "no loopback socket addresses available".to_string()),
+    ))
+}
+
+fn write_all_bounded(
+    stream: &mut TcpStream,
+    data: &[u8],
+    deadline: Instant,
+    cancel: &crate::core::bounded_process::Cancellation,
+) -> Result<(), LoopbackHttpError> {
+    let mut written = 0usize;
+    while written < data.len() {
+        if cancel.is_cancelled() {
+            return Err(LoopbackHttpError::Cancelled);
+        }
+        if Instant::now() >= deadline {
+            return Err(LoopbackHttpError::TimedOut);
+        }
+        match stream.write(&data[written..]) {
+            Ok(0) => {
+                return Err(LoopbackHttpError::EndpointUnavailable(
+                    "peer closed connection while sending request".to_string(),
+                ));
+            }
+            Ok(n) => written += n,
+            Err(err)
+                if matches!(
+                    err.kind(),
+                    std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::Interrupted
+                ) =>
+            {
+                continue;
+            }
+            Err(err) => {
+                return Err(LoopbackHttpError::EndpointUnavailable(format!(
+                    "write failed: {err}"
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn read_http_response_bounded(
+    stream: &mut TcpStream,
+    max_response_bytes: usize,
+    deadline: Instant,
+    cancel: &crate::core::bounded_process::Cancellation,
+) -> Result<Vec<u8>, LoopbackHttpError> {
+    // Allow header bytes plus bounded body plus modest chunk-framing overhead.
+    let wire_cap = MAX_HEADER_BYTES
+        .saturating_add(max_response_bytes)
+        .saturating_add(64 * 1024);
+    let mut raw = Vec::new();
+    let mut buf = [0u8; 4096];
+    let mut header_end: Option<usize> = None;
+    let mut declared_content_length: Option<usize> = None;
+    let mut is_chunked = false;
+
+    loop {
+        if cancel.is_cancelled() {
+            return Err(LoopbackHttpError::Cancelled);
+        }
+        if Instant::now() >= deadline {
+            return Err(LoopbackHttpError::TimedOut);
+        }
+        match stream.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                raw.extend_from_slice(&buf[..n]);
+                if header_end.is_none() {
+                    if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let end = pos + 4;
+                        if end > MAX_HEADER_BYTES {
+                            return Err(LoopbackHttpError::MalformedResponse(
+                                "HTTP response headers exceeded limit".to_string(),
+                            ));
+                        }
+                        header_end = Some(end);
+                        let head_str = std::str::from_utf8(&raw[..pos]).map_err(|_| {
+                            LoopbackHttpError::MalformedResponse(
+                                "HTTP response headers are not valid UTF-8".to_string(),
+                            )
+                        })?;
+                        for line in head_str.split("\r\n").skip(1) {
+                            if let Some((k, v)) = line.split_once(':') {
+                                let key = k.trim().to_ascii_lowercase();
+                                let val = v.trim();
+                                if key == "content-length" {
+                                    let len = val.parse::<usize>().map_err(|_| {
+                                        LoopbackHttpError::MalformedResponse(format!(
+                                            "invalid Content-Length header '{val}'"
+                                        ))
+                                    })?;
+                                    if len > max_response_bytes {
+                                        return Err(LoopbackHttpError::ResponseTooLarge {
+                                            limit: max_response_bytes,
+                                        });
+                                    }
+                                    declared_content_length = Some(len);
+                                } else if key == "transfer-encoding"
+                                    && val.to_ascii_lowercase().contains("chunked")
+                                {
+                                    is_chunked = true;
+                                }
+                            }
+                        }
+                    } else if raw.len() > MAX_HEADER_BYTES {
+                        return Err(LoopbackHttpError::MalformedResponse(
+                            "HTTP response headers exceeded limit without terminator".to_string(),
+                        ));
+                    }
+                }
+                if let Some(end) = header_end {
+                    let body_len = raw.len().saturating_sub(end);
+                    if !is_chunked && body_len > max_response_bytes {
+                        return Err(LoopbackHttpError::ResponseTooLarge {
+                            limit: max_response_bytes,
+                        });
+                    }
+                    if let Some(expected) = declared_content_length
+                        && !is_chunked
+                        && body_len >= expected
+                    {
+                        break;
+                    }
+                }
+                if raw.len() > wire_cap {
+                    return Err(LoopbackHttpError::ResponseTooLarge {
+                        limit: max_response_bytes,
+                    });
+                }
+            }
+            Err(err)
+                if matches!(
+                    err.kind(),
+                    std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::Interrupted
+                ) =>
+            {
+                continue;
+            }
+            Err(err) => {
+                return Err(LoopbackHttpError::EndpointUnavailable(format!(
+                    "read failed: {err}"
+                )));
+            }
+        }
+    }
+    Ok(raw)
+}
+
+fn parse_loopback_http_response(
+    raw: &[u8],
+    max_response_bytes: usize,
+) -> Result<LoopbackHttpResponse, LoopbackHttpError> {
+    if raw.is_empty() {
+        return Err(LoopbackHttpError::MalformedResponse(
+            "empty HTTP response (connection closed before headers)".to_string(),
+        ));
+    }
+    let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") else {
+        return Err(LoopbackHttpError::MalformedResponse(
+            "truncated HTTP response missing header terminator".to_string(),
+        ));
+    };
+    let head_str = std::str::from_utf8(&raw[..pos]).map_err(|_| {
+        LoopbackHttpError::MalformedResponse(
+            "HTTP response headers are not valid UTF-8".to_string(),
+        )
+    })?;
+    let mut lines = head_str.split("\r\n");
+    let status_line = lines.next().unwrap_or_default();
+    let mut parts = status_line.split_whitespace();
+    let version = parts.next().unwrap_or_default();
+    if !matches!(version, "HTTP/1.1" | "HTTP/1.0") {
+        return Err(LoopbackHttpError::MalformedResponse(format!(
+            "unsupported HTTP response version in '{status_line}'"
+        )));
+    }
+    let status: u16 = parts
+        .next()
+        .and_then(|s| s.parse().ok())
+        .filter(|&code| (100..=599).contains(&code))
+        .ok_or_else(|| {
+            LoopbackHttpError::MalformedResponse(format!(
+                "malformed HTTP status line '{status_line}'"
+            ))
+        })?;
+
+    let mut headers = BTreeMap::new();
+    for line in lines.filter(|l| !l.is_empty()) {
+        let Some((k, v)) = line.split_once(':') else {
+            return Err(LoopbackHttpError::MalformedResponse(format!(
+                "malformed HTTP response header '{line}'"
+            )));
+        };
+        headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+    }
+
+    if (300..=399).contains(&status) {
+        return Err(LoopbackHttpError::RedirectForbidden {
+            status,
+            location: headers.get("location").cloned(),
+        });
+    }
+
+    let body_raw = &raw[pos + 4..];
+    let is_chunked = headers
+        .get("transfer-encoding")
+        .is_some_and(|v| v.to_ascii_lowercase().contains("chunked"));
+
+    let body = if is_chunked {
+        decode_chunked_body_bounded(body_raw, max_response_bytes)?
+    } else if let Some(len_str) = headers.get("content-length") {
+        let expected = len_str.parse::<usize>().map_err(|_| {
+            LoopbackHttpError::MalformedResponse(format!("invalid Content-Length '{len_str}'"))
+        })?;
+        if expected > max_response_bytes {
+            return Err(LoopbackHttpError::ResponseTooLarge {
+                limit: max_response_bytes,
+            });
+        }
+        if body_raw.len() < expected {
+            return Err(LoopbackHttpError::MalformedResponse(format!(
+                "truncated HTTP body: expected {expected} bytes, received {}",
+                body_raw.len()
+            )));
+        }
+        body_raw[..expected].to_vec()
+    } else {
+        if body_raw.len() > max_response_bytes {
+            return Err(LoopbackHttpError::ResponseTooLarge {
+                limit: max_response_bytes,
+            });
+        }
+        body_raw.to_vec()
+    };
+
+    Ok(LoopbackHttpResponse {
+        status,
+        headers,
+        body,
+    })
+}
+
+fn decode_chunked_body_bounded(
+    raw: &[u8],
+    max_response_bytes: usize,
+) -> Result<Vec<u8>, LoopbackHttpError> {
+    let mut out = Vec::new();
+    let mut cursor = 0usize;
+    loop {
+        let Some(rel_crlf) = raw[cursor..].windows(2).position(|w| w == b"\r\n") else {
+            return Err(LoopbackHttpError::MalformedResponse(
+                "truncated chunked transfer-encoding size line".to_string(),
+            ));
+        };
+        let size_line = std::str::from_utf8(&raw[cursor..cursor + rel_crlf]).map_err(|_| {
+            LoopbackHttpError::MalformedResponse("non-UTF-8 chunk size line".to_string())
+        })?;
+        let size_hex = size_line.split(';').next().unwrap_or("").trim();
+        let chunk_len = usize::from_str_radix(size_hex, 16).map_err(|_| {
+            LoopbackHttpError::MalformedResponse(format!("invalid chunk size '{size_hex}'"))
+        })?;
+        cursor += rel_crlf + 2;
+        if chunk_len == 0 {
+            return Ok(out);
+        }
+        if out.len().saturating_add(chunk_len) > max_response_bytes {
+            return Err(LoopbackHttpError::ResponseTooLarge {
+                limit: max_response_bytes,
+            });
+        }
+        if cursor.saturating_add(chunk_len).saturating_add(2) > raw.len() {
+            return Err(LoopbackHttpError::MalformedResponse(
+                "truncated chunked transfer-encoding payload".to_string(),
+            ));
+        }
+        out.extend_from_slice(&raw[cursor..cursor + chunk_len]);
+        cursor += chunk_len;
+        if &raw[cursor..cursor + 2] != b"\r\n" {
+            return Err(LoopbackHttpError::MalformedResponse(
+                "missing CRLF after chunk payload".to_string(),
+            ));
+        }
+        cursor += 2;
     }
 }
 

@@ -1,3 +1,13 @@
+## First-Party Local Open-Weight Inference Interfaces (#2940)
+
+- **Read-only CLI subcommand (`src/decapod/cli.rs::InferCommand::QualifyLocal`, `src/decapod/lib.rs`)**:
+  - `decapod infer qualify-local --endpoint <URL> --model <ID> [--dialect openai|ollama|custom] [--revision <REV>] [--digest sha256:<HEX>] [--timeout-ms <MS>] [--probe-only] [--format json|text]` executes pre-startup with zero `.decapod/` mutations and emits `decapod.local-inference-qualification.v1` JSON (or text summary) always setting `is_observation_only: true`, `grants_authority: false`, `grants_readiness: false`, and `kernel_authority_unchanged: true`.
+- **Additive `[agent.routing.<slot>]` configuration fields (`src/decapod/cli.rs::AgentRouteTarget`, `docs/agent/config-schema.md`)**:
+  - Adds optional `provider`, `endpoint`, `revision`, `digest`, and `local_only` fields on `AgentRouteTarget` (`skip_serializing_if = "Option::is_none"`). Existing configurations without these fields parse and serialize byte-identically; invalid `provider`, `digest`, or non-loopback `endpoint` when `local_only = true` fail closed with `INVALID_CONFIG_SCHEMA`.
+- **Public Rust API (`src/decapod/core/local_inference.rs`, `src/decapod/core/http_transport.rs`)**:
+  - Transport: `ValidatedLoopbackUrl`, `LoopbackHttpRequest`, `LoopbackHttpResponse`, `LoopbackHttpError`, `parse_and_validate_loopback_http_url`, `loopback_http_request`.
+  - Inference qualification: `LOCAL_INFERENCE_OBSERVATION_SCHEMA`, `LOCAL_INFERENCE_ADVISORY_SCHEMA`, `LOCAL_INFERENCE_QUALIFICATION_SCHEMA`, `LocalProviderDialect`, `LocalResourceLimits`, `LocalEndpointConfig`, `InferenceTaskRequirements`, `CapabilityState`, `ModelCapabilitiesObservation`, `DigestMatchState`, `ModelIdentityObservation`, `WorkKind`, `TypedEvidenceState` (`to_knowledge_status`), `LocalAdvisoryRequest`, `LocalAdvisoryOutput` (`to_epistemic_claim_input`), `LocalInferenceError`, `LocalInferenceErrorDetail`, `LocalInferenceQualificationReport`, and `LocalInferenceClient::{probe_endpoint, invoke_advisory, qualify_local_endpoint}`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4469,8 +4479,8 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `9a61d9d44bdc5f574ec8e7f84b01654f32df573e07cb2dcfd57dadbf4992ceb8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (408 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

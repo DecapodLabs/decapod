@@ -567,6 +567,11 @@ model = "meta/llama-3.3-70b-instruct"
         Some(super::AgentRouteTarget {
             harness: "antigravity".to_string(),
             model: Some("gemini-2.5-pro".to_string()),
+            provider: None,
+            endpoint: None,
+            revision: None,
+            digest: None,
+            local_only: None,
         })
     );
     assert_eq!(
@@ -574,6 +579,11 @@ model = "meta/llama-3.3-70b-instruct"
         Some(super::AgentRouteTarget {
             harness: "claude".to_string(),
             model: Some("claude-sonnet-4-5".to_string()),
+            provider: None,
+            endpoint: None,
+            revision: None,
+            digest: None,
+            local_only: None,
         })
     );
     assert_eq!(
@@ -581,6 +591,11 @@ model = "meta/llama-3.3-70b-instruct"
         Some(super::AgentRouteTarget {
             harness: "pincher".to_string(),
             model: Some("meta/llama-3.3-70b-instruct".to_string()),
+            provider: None,
+            endpoint: None,
+            revision: None,
+            digest: None,
+            local_only: None,
         })
     );
     assert!(!parsed.agent.is_default());
@@ -718,6 +733,86 @@ quaternary = { harness = "codex" }
             err.contains(expected_detail),
             "{name}: expected {expected_detail:?} in {err}"
         );
+    }
+}
+
+#[test]
+fn agent_routing_local_open_weight_fields_preserve_backward_compat_and_fail_closed_2940() {
+    let legacy = super::DecapodProjectConfig::parse(
+        r#"
+schema_version = "1.0.0"
+
+[repo]
+product_name = "example"
+
+[agent.routing.primary]
+harness = "codex"
+model = "local-open-weight-test-7b"
+"#,
+    )
+    .expect("legacy routing must parse");
+    let serialized_agent = toml::to_string(&legacy.agent).expect("serialize legacy agent routing");
+    for absent in ["provider", "endpoint", "revision", "digest", "local_only"] {
+        assert!(
+            !serialized_agent.contains(absent),
+            "must omit {absent} in agent.routing:\n{serialized_agent}"
+        );
+    }
+
+    let valid_local = super::DecapodProjectConfig::parse(
+        r#"
+schema_version = "1.0.0"
+
+[repo]
+product_name = "example"
+
+[agent.routing.primary]
+harness = "codex"
+model = "local-open-weight-test-7b"
+provider = "openai_compatible"
+endpoint = "http://127.0.0.1:8000"
+revision = "rev-2026-01"
+digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+local_only = true
+"#,
+    )
+    .expect("valid local-only route must parse");
+    let primary = valid_local.agent.routing.primary.unwrap();
+    assert_eq!(primary.provider.as_deref(), Some("openai_compatible"));
+    assert_eq!(primary.endpoint.as_deref(), Some("http://127.0.0.1:8000"));
+    assert_eq!(primary.revision.as_deref(), Some("rev-2026-01"));
+    assert_eq!(primary.local_only, Some(true));
+
+    for (name, bad_toml, detail) in [
+        (
+            "local_only non-loopback",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.primary]
+harness = "codex"
+endpoint = "https://api.example.invalid/v1"
+local_only = true
+"#,
+            "[agent.routing.primary].endpoint",
+        ),
+        (
+            "bad digest",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.primary]
+harness = "codex"
+digest = "sha256:xyz"
+"#,
+            "[agent.routing.primary].digest",
+        ),
+    ] {
+        let err = super::DecapodProjectConfig::parse(bad_toml)
+            .expect_err(name)
+            .to_string();
+        assert!(err.contains("INVALID_CONFIG_SCHEMA"), "{name}: {err}");
+        assert!(err.contains(detail), "{name}: {err}");
     }
 }
 

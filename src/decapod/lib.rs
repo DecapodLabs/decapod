@@ -4519,6 +4519,11 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Onboarding(onboarding_cli) => {
             return core::onboarding::run_onboarding_cli(onboarding_cli);
         }
+        Command::Infer(InferCli {
+            command: InferCommand::QualifyLocal(qualify_cli),
+        }) => {
+            return core::local_inference::run_infer_qualify_local_cli(qualify_cli);
+        }
         Command::Group(group_cli) => {
             let cwd = std::env::current_dir()?;
             return core::federation_group::run_group_cli(group_cli, &cwd);
@@ -6373,7 +6378,9 @@ fn is_cloud_file_only_command(
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
-            InferCommand::Orientation(_) | InferCommand::Boundary(_)
+            InferCommand::Orientation(_)
+                | InferCommand::Boundary(_)
+                | InferCommand::QualifyLocal(_)
         ),
         Command::Govern(govern_cli) => matches!(
             govern_cli.command,
@@ -6579,7 +6586,7 @@ fn command_requires_worktree(command: &Command) -> bool {
     if matches!(
         command,
         Command::Infer(InferCli {
-            command: InferCommand::Boundary(_)
+            command: InferCommand::Boundary(_) | InferCommand::QualifyLocal(_)
         })
     ) {
         return false; // Delegated native commands enforce their existing custody.
@@ -7217,7 +7224,7 @@ fn requires_session_token(command: &Command) -> bool {
     if matches!(
         command,
         Command::Infer(InferCli {
-            command: InferCommand::Boundary(_)
+            command: InferCommand::Boundary(_) | InferCommand::QualifyLocal(_)
         })
     ) {
         return false; // Prompt/bootstrap precede sessions; delegated owners enforce auth.
@@ -32354,6 +32361,9 @@ fn run_infer_command(cli: InferCli, project_root: &Path) -> Result<(), error::De
         }
         InferCommand::Validate(validate_cli) => run_infer_validate(validate_cli)?,
         InferCommand::Budget(budget_cli) => run_infer_budget(budget_cli, &project_root)?,
+        InferCommand::QualifyLocal(qualify_cli) => {
+            core::local_inference::run_infer_qualify_local_cli(qualify_cli)?
+        }
     }
 
     Ok(())

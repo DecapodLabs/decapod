@@ -2221,4 +2221,52 @@ declared_sources = []
                 && msg.contains("[agent.routing.primary].harness")),
         "expected INVALID_CONFIG_SCHEMA for empty harness, got: {harness_fails:?}"
     );
+
+    // 5. Valid local-only [agent.routing] with loopback endpoint & digest passes cleanly (#2940).
+    let tmp_local_valid = tempdir().unwrap();
+    fs::create_dir_all(tmp_local_valid.path().join(".decapod")).unwrap();
+    fs::write(
+        tmp_local_valid.path().join(".decapod/config.toml"),
+        format!(
+            "{base_config}\n[agent.routing.primary]\nharness = \"codex\"\nmodel = \"local-open-weight-test-7b\"\nprovider = \"ollama_compatible\"\nendpoint = \"http://127.0.0.1:11434\"\nrevision = \"rev-2026-01\"\ndigest = \"sha256:{}\"\nlocal_only = true\n",
+            "a".repeat(64)
+        ),
+    )
+    .unwrap();
+    let ctx_local_valid = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_local_valid, tmp_local_valid.path()).unwrap();
+    assert_eq!(
+        ctx_local_valid.fail_count.load(Ordering::Relaxed),
+        0,
+        "valid local_only routing failures: {:?}",
+        ctx_local_valid.fails.lock().unwrap()
+    );
+    assert_eq!(
+        ctx_local_valid.warn_count.load(Ordering::Relaxed),
+        0,
+        "valid local_only routing warnings: {:?}",
+        ctx_local_valid.warns.lock().unwrap()
+    );
+
+    // 6. Non-loopback endpoint with local_only = true fails with INVALID_CONFIG_SCHEMA (#2940).
+    let tmp_local_bad = tempdir().unwrap();
+    fs::create_dir_all(tmp_local_bad.path().join(".decapod")).unwrap();
+    fs::write(
+        tmp_local_bad.path().join(".decapod/config.toml"),
+        format!(
+            "{base_config}\n[agent.routing.primary]\nharness = \"codex\"\nendpoint = \"https://remote.example.invalid/v1\"\nlocal_only = true\n"
+        ),
+    )
+    .unwrap();
+    let ctx_local_bad = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_local_bad, tmp_local_bad.path()).unwrap();
+    assert!(ctx_local_bad.fail_count.load(Ordering::Relaxed) >= 1);
+    let local_bad_fails = ctx_local_bad.fails.lock().unwrap();
+    assert!(
+        local_bad_fails.iter().any(|msg| {
+            msg.contains("INVALID_CONFIG_SCHEMA")
+                && msg.contains("[agent.routing.primary].endpoint")
+        }),
+        "expected INVALID_CONFIG_SCHEMA for non-loopback local_only endpoint, got: {local_bad_fails:?}"
+    );
 }

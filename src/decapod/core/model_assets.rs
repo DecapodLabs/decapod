@@ -32,6 +32,37 @@ pub(crate) fn valid_digest(value: &str) -> bool {
     })
 }
 
+/// Bounded loopback-only TCP dial helper shared with local model inference
+/// transport. Rejects any non-loopback address fail-closed before connecting.
+#[allow(clippy::disallowed_types)]
+pub(crate) fn connect_loopback_tcp(
+    addr: std::net::SocketAddr,
+    timeout: Duration,
+    cancellation: &Cancellation,
+) -> io::Result<std::net::TcpStream> {
+    if !addr.ip().is_loopback() {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            format!(
+                "NON_LOOPBACK_REJECTED: loopback TCP transport refuses non-loopback address {addr}"
+            ),
+        ));
+    }
+    if cancellation.is_cancelled() {
+        return Err(io::Error::new(
+            io::ErrorKind::Interrupted,
+            "loopback connection cancelled before dial",
+        ));
+    }
+    if timeout.is_zero() {
+        return Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            "loopback connection deadline exceeded",
+        ));
+    }
+    std::net::TcpStream::connect_timeout(&addr, timeout)
+}
+
 /// No lexical traversal or symbolic-link component, including a missing leaf's
 /// existing ancestry. Private cache state additionally rejects unsafe ownership
 /// and group/world access. Same-account/root mutation is outside this boundary.

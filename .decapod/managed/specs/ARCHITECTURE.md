@@ -1,3 +1,13 @@
+## First-Party Local Open-Weight Inference Architecture (#2940)
+
+- **Layered loopback-only HTTP/1.1 transport without new outbound sinks (`src/decapod/core/model_assets.rs`, `src/decapod/core/http_transport.rs`, `src/decapod/core/local_inference.rs`)**:
+  - `model_assets::connect_loopback_tcp` (within the existing inventoried model-asset transport sink) dials verified loopback `SocketAddr` targets only, rejecting non-loopback IPs and pre-cancelled requests fail-closed before connecting.
+  - `http_transport::parse_and_validate_loopback_http_url` and `http_transport::loopback_http_request` enforce `trust_egress::validate_egress_url`, strict `http://` loopback-only hosts (`127.0.0.1`, `localhost`, `[::1]` mapped directly to loopback IPs without ambient DNS), zero redirects (`LoopbackHttpError::RedirectForbidden`), zero ambient/credential headers, `bounded_process::Cancellation` polling, wall-clock `timeout_ms`, `max_request_bytes`, and bounded `Content-Length` / `Transfer-Encoding: chunked` decoding up to `max_response_bytes`.
+  - `local_inference::LocalInferenceClient` owns dialect framing (`LocalProviderDialect::{OpenAiCompatible, OllamaCompatible, CustomLoopback}`), atomic per-client concurrency slot accounting (`max_concurrent_requests`), optional `InferenceTaskRequirements` narrowing (`LocalResourceLimits::narrowed_by`), digest normalization (`model_assets::valid_digest`), `TypedEvidenceState::to_knowledge_status()` mapping into `core::epistemic_claims::KnowledgeStatus`, and advisory authority-assertion sanitization (`sanitize_advisory_content`).
+- **Pre-startup read-only CLI dispatch & additive routing schema (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`)**:
+  - Dispatches `decapod infer qualify-local` before startup migrations, sessions, or worktree locks so local endpoint probing never writes to `.decapod/` or mutates repository custody.
+  - Extends `AgentRouteTarget` in `cli.rs` with `#[serde(default, skip_serializing_if = "Option::is_none")]` optional fields (`provider`, `endpoint`, `revision`, `digest`, `local_only`) validated by `AgentRouteTarget::validate` and `validate::validate_project_config_toml`.
+
 ## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
 - **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
@@ -3645,7 +3655,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-contract:start -->
 ## Codebase Contract Snapshot
 
-- Core modules (250): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+234 more)
+- Core modules (251): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+235 more)
 - Plugin/extension modules (9): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3653,8 +3663,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `9a61d9d44bdc5f574ec8e7f84b01654f32df573e07cb2dcfd57dadbf4992ceb8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (408 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

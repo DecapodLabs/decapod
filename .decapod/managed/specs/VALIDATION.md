@@ -1,3 +1,17 @@
+## First-Party Local Open-Weight Inference Qualification & Kernel Invariance Verification (#2940)
+
+- **Targeted unit, integration, egress, and docs conformance suites (`61/61` passed, `0` failed, offline loopback fixtures)**:
+  - `tests/local_open_weight_inference_2940.rs` (`6/6` passed):
+    - `local_offline_openai_ollama_and_provider_substitution_workflows`: exercises in-process loopback OpenAI-compatible (chunked transfer encoding, capabilities, revision/digest pins, Neural Nuance `InferenceTaskRequirements`), Ollama-compatible (`/api/tags`, `/api/show`, `/api/chat`, 64-hex digest normalization), `CustomLoopback` substitution, and compiled `decapod infer qualify-local` CLI (confirming zero `.decapod/` writes, `is_observation_only = true`, `grants_authority = false`, `grants_readiness = false`, `kernel_authority_unchanged = true`).
+    - `negative_malformed_mismatch_oversized_and_self_authorization_controls`: covers connection refused, truncated TCP, HTTP `400/401/404/429/500/503`, invalid JSON, non-UTF-8 bytes, missing required fields, oversized body (`ResponseTooLarge`), model/revision/digest mismatch and unreported pinned digest (`DigestMatchState::{Mismatch, Unreported}`), unsupported capability (`UnsupportedCapability`), and hostile model outputs asserting `publication_ready: true` / `grants_authority: true` / `grants_readiness: true` / `bypass_validation: true` (stripped and recorded).
+    - `cancellation_wall_clock_timeout_byte_caps_and_concurrency_limits`: proves pre-cancel (zero socket hits), in-flight cancel on slow socket, wall-clock timeout, request byte limit, context token limit, and `max_concurrent_requests = 1` rejection + RAII slot release.
+    - `no_remote_fallback_no_redirects_and_ambient_credential_isolation`: proves non-loopback / userinfo / fragment / non-`http` rejection, `allow_remote_fallback: true` refusal (`RemoteFallbackForbidden`), HTTP `302` redirect refusal (`RedirectForbidden`, zero trap hits), and zero transmission or echo of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, and `DECAPOD_CLOUD_TOKEN` on loopback wire captures or CLI stdout/stderr.
+    - `kernel_authority_is_invariant_across_no_model_openai_ollama_and_failing_regimes`: executes `agent_eval::evaluate_prompt`, `epistemic_claims::evaluate_epistemic_claim` (refusing `Proposed` generative output promoted to `Observed`), `action_admission::admit_action` (in-bounds allow vs path-escape deny), `trust_egress::validate_egress_url`, and compiled CLI config checks across all 4 regimes (no model, OpenAI-compatible, Ollama-compatible, malformed/failing endpoint) and asserts exact verdict equality.
+    - `agent_routing_config_backward_compatibility_and_local_validation`: verifies compiled CLI backward compatibility for legacy `[agent.routing]`, extended local-only fields, and fail-closed `INVALID_CONFIG_SCHEMA` rejection of non-loopback `local_only = true`, bad digests, invalid providers, plaintext remote endpoints, and embedded userinfo.
+  - Unit suites (`19/19` passed): `core::local_inference::tests` (`4/4`), `cli::tests::agent_routing` (`4/4`), `core::validate::tests::validate_project_config_toml_handles_agent_routing_valid_omitted_and_invalid` (`1/1`), `core::http_transport::tests` (`6/6`), and `core::model_assets::tests` (`4/4`).
+  - Gate & docs alignment suites (`36/36` passed): `tests/trust_egress_gate.rs` (`10/10`, unmodified `REVIEWED_OUTBOUND_SOURCE_SINKS` & static inventory), `tests/doc_alignment.rs` (`7/7`), `tests/contract_conformance.rs` (`12/12`), and `tests/specs_refresh_docs.rs` (`7/7`).
+  - Static hygiene: `cargo fmt --all -- --check` clean, zero Clippy warnings in touched files under `.config/clippy.toml`, zero `U+2014` em-dashes in `docs/trust-and-egress-inventory.md` and new files; full CI verification remains owned by `decapod validate` against `origin/master`.
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3603,15 +3617,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (277): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+261 more)
+- Integration test targets (278): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+262 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `9a61d9d44bdc5f574ec8e7f84b01654f32df573e07cb2dcfd57dadbf4992ceb8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (408 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

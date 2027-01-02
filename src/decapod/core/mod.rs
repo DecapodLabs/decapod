@@ -210,6 +210,7 @@ pub mod laya_protocol;
 pub mod laya_readiness;
 pub mod laya_setup;
 pub mod library_seam;
+pub mod local_inference;
 
 #[cfg(unix)]
 pub(crate) mod local_socket;
