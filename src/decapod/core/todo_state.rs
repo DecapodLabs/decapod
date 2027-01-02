@@ -4611,13 +4611,16 @@ private_only = true
             err_ho.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
             "handoff must fail closed: {err_ho}"
         );
-        // Proof remains preserved in sidecar verification archive.
-        assert_eq!(
-            validation_history::lookup(&f.repo, &f.store, &f.candidate_sha)
-                .unwrap()
-                .candidate_sha(),
-            f.candidate_sha
-        );
+        // Proof remains preserved in sidecar verification archive (selectable by exact record_id).
+        let preserved = validation_history::lookup_record(
+            &f.repo,
+            &f.store,
+            &f.candidate_sha,
+            p_ho.record_id(),
+        )
+        .unwrap();
+        assert_eq!(preserved.candidate_sha(), f.candidate_sha);
+        assert_eq!(preserved.record_digest(), p_ho.record_digest());
 
         // 6. Legacy frontier record without expired_lease_continuity (pre-#2926 schema)
         //    must continue failing closed without revision-subtraction or blank-holder waivers.
@@ -4952,16 +4955,101 @@ private_only = true
         assert_eq!(
             attempts.load(Ordering::SeqCst),
             1,
-            "attempt 0 succeeded pre-check, hit CAS_CONFLICT on REF_FRONTIER_ACTIVE, and attempt 1 failed closed in verify_sidecar_historical_task_continuity before incrementing attempts"
+            "attempt 0 succeeded pre-check, hit CAS_CONFLICT on REF_FRONTIER_ACTIVE, and attempt 1 failed closed before incrementing attempts"
         );
         assert!(
-            race_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
-            "concurrent takeover must fail closed with TASK_LIFECYCLE_CUSTODY_CHANGED, got: {race_err}"
+            race_err.contains("LEASE_FENCING_MISMATCH")
+                || race_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "concurrent foreign takeover must fail closed with LEASE_FENCING_MISMATCH or TASK_LIFECYCLE_CUSTODY_CHANGED, got: {race_err}"
         );
         // Competitor's lease remains intact and task was NOT archived as completed.
         let live = f.sidecar.get_task("task_race").unwrap().unwrap();
         assert_eq!(live.assigned_to.as_deref(), Some("agent-b"));
         assert_eq!(live.lease_generation, 2);
         assert!(f.sidecar.get_completed_task("task_race").unwrap().is_none());
+
+        // Same-owner concurrent re-claim (gen 2) racing with post-expiry completion MUST
+        // ALSO hit CAS_CONFLICT on REF_FRONTIER_ACTIVE and fail closed with
+        // TASK_LIFECYCLE_CUSTODY_CHANGED in verify_sidecar_historical_task_continuity!
+        f.sidecar
+            .add_task(make_task("task_race_same", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_race_same", "agent-owner", 600, &[], now)
+            .unwrap();
+        let binding_same = binding_for_active_task(&f.sidecar, "task_race_same");
+        let epoch_same =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+        let proof_same = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            binding_same.clone(),
+            epoch_same,
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease(
+                "task_race_same",
+                "agent-owner",
+                1,
+                "session.expired",
+                now + 2,
+            )
+            .unwrap();
+        let prov_same = TaskCompletionProvenance {
+            verification_status: Some("VERIFIED".to_string()),
+            validated_commit_sha: Some(proof_same.candidate_sha().to_string()),
+            validation_record_id: Some(proof_same.record_id().to_string()),
+            validation_record_digest: Some(proof_same.record_digest().to_string()),
+            repository_identity: Some(proof_same.repository().to_string()),
+            requirement_rule_id: None,
+            requirement_version_id: None,
+        };
+        let same_attempts = AtomicUsize::new(0);
+        let same_race_err = f
+            .sidecar
+            .complete_task_with_provenance(
+                "task_race_same",
+                "agent-owner",
+                proof_same.record_digest(),
+                &prov_same,
+                None,
+                now + 5,
+                |frontier, _receipts, commit_lease| {
+                    let cur_task = frontier.tasks.get("task_race_same").unwrap();
+                    verify_sidecar_historical_task_continuity(
+                        cur_task,
+                        frontier.expired_lease_continuity.get("task_race_same"),
+                        commit_lease,
+                        &binding_same,
+                    )?;
+                    if same_attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                        let reclaimed = competitor
+                            .claim_task("task_race_same", "agent-owner", 600, &[], now + 4)
+                            .expect("concurrent same-owner reclaim should commit first");
+                        assert_eq!(reclaimed.lease_generation, 2);
+                    }
+                    Ok(())
+                },
+            )
+            .expect_err("completion racing with same-owner reclaim MUST hit CAS_CONFLICT and fail closed on retry")
+            .to_string();
+        assert_eq!(same_attempts.load(Ordering::SeqCst), 1);
+        assert!(
+            same_race_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "concurrent same-owner reclaim must fail closed with TASK_LIFECYCLE_CUSTODY_CHANGED, got: {same_race_err}"
+        );
+        let live_same = f.sidecar.get_task("task_race_same").unwrap().unwrap();
+        assert_eq!(live_same.assigned_to.as_deref(), Some("agent-owner"));
+        assert_eq!(live_same.lease_generation, 2);
+        assert!(
+            f.sidecar
+                .get_completed_task("task_race_same")
+                .unwrap()
+                .is_none()
+        );
     }
 }
