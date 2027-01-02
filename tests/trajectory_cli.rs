@@ -721,3 +721,253 @@ fn migration_notice_and_system_migrations_report_main_decapod_root_from_linked_w
     assert!(wt_stderr.contains("decapod system migrations --format json"));
     assert!(wt_stderr.contains(&canonical_decapod_root.display().to_string()));
 }
+
+#[test]
+fn issue_2957_two_attempt_loop_counts_verified_work_and_recovery_once() {
+    use decapod::core::observability_projections::{self as obs, TelemetryProjectionQuery};
+    use decapod::core::readiness_evidence::{CheckKey, MaterialIdentity, Provider};
+    use decapod::core::trajectory::ExecutionStateBinding;
+    use decapod::core::trajectory::path::{Binding, Event, Judgment};
+    use decapod::core::validation_rules::{
+        EvaluationPhase, RuleAuthority, RuleRemediation, RuleSeverity, RuleVerdict,
+    };
+    use std::collections::BTreeMap;
+
+    let (_temp, root, password) = setup_repo();
+    let env_password = Some(password.as_str());
+
+    // Create a clean commit so HEAD is a concrete revision.
+    fs::write(root.join("README.md"), "# 2957 fixture\n").unwrap();
+    for args in [
+        &["config", "user.email", "test@decapod.local"][..],
+        &["config", "user.name", "Decapod Test"][..],
+        &["add", "README.md"][..],
+        &["commit", "-m", "fixture commit"][..],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&root)
+            .args(args)
+            .output()
+            .expect("git");
+        assert!(out.status.success(), "git {:?} failed", args);
+    }
+    let head_sha = String::from_utf8_lossy(
+        &Command::new("git")
+            .current_dir(&root)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .trim()
+    .to_string();
+
+    let init = run_decapod(
+        &root,
+        &[
+            "govern",
+            "trajectory",
+            "init",
+            "--run-id",
+            "run_cli_loops_2957",
+            "--task-id",
+            "task_cli_2957",
+            "--intent-id",
+            "intent:cli-request",
+            "--original-intent",
+            "preserve intent",
+            "--derived-intent",
+            "record governed loops",
+            "--boundary",
+            "src/**",
+            "--scope",
+            "src/decapod/lib.rs",
+        ],
+        env_password,
+    );
+    json(&init, "trajectory loop init");
+
+    let failed = r#"{"intent_id":"intent:cli-request","trajectory_id":"run_cli_loops_2957","loop_id":"verify","loop_type":"verification","attempt":1,"trigger":"grader","tool_calls":["cargo test"],"observations":["failed assertion"],"grader_result":"fail","feedback":"rerun the bounded check","proof_refs":[],"mutation_proposal":"none","status":"retrying"}"#;
+    let passed = r#"{"intent_id":"intent:cli-request","trajectory_id":"run_cli_loops_2957","loop_id":"verify","loop_type":"verification","attempt":2,"trigger":"grader","tool_calls":["cargo test"],"observations":["all assertions passed"],"grader_result":"pass","feedback":"","proof_refs":["check:cargo-test"],"mutation_proposal":"none","status":"passed"}"#;
+    let record = run_decapod(
+        &root,
+        &[
+            "govern",
+            "trajectory",
+            "record",
+            "--run-id",
+            "run_cli_loops_2957",
+            "--loop-json",
+            failed,
+            "--loop-json",
+            passed,
+        ],
+        env_password,
+    );
+    let record_json = json(&record, "trajectory loop record");
+    assert_eq!(record_json["loops"].as_array().unwrap().len(), 2);
+
+    // 1. With only the bare string proof_refs on attempt 2: expect 2 distinct attempts,
+    //    0 verified outcomes, and 0 recoveries for that loop!
+    let q = TelemetryProjectionQuery {
+        run_id: Some("run_cli_loops_2957".to_string()),
+        task_id: Some("task_cli_2957".to_string()),
+        expected_head_sha: Some(head_sha.clone()),
+        ..Default::default()
+    };
+    let declared_only = obs::project_execution_telemetry(&root, &q).unwrap();
+    assert_eq!(declared_only.total_invocations, 2);
+    assert_eq!(declared_only.useful_work.verified_useful_work_numerator, 0);
+    assert_eq!(declared_only.recovery_transitions, 0);
+    assert_eq!(declared_only.declared_attempts_observed, 2);
+    assert!(
+        declared_only
+            .count_differences_by_reason
+            .contains_key("uncorroborated_declared_claim")
+    );
+    assert!(
+        declared_only
+            .count_differences_by_reason
+            .contains_key("declared_proof_ref_uncorroborated")
+    );
+
+    // 2. Bind an independent witnessed pass to attempt 2 -> STILL 2 distinct attempts,
+    //    NOW 1 verified outcome and 1 recovery!
+    let make_judgment = |events: Vec<Event>| Judgment {
+        schema_version: "1.0.0".to_string(),
+        required: true,
+        scope: "native_proof_calls".to_string(),
+        rule_id: "project.observed_native_path".to_string(),
+        authority: RuleAuthority::ProjectOverride,
+        observer_authority: "kernel_mediated_native_runner".to_string(),
+        phase: EvaluationPhase::Validation,
+        severity: RuleSeverity::Error,
+        source: ".decapod/config.toml#/proof/observed_path".to_string(),
+        rule_remediation: RuleRemediation {
+            error_code: "OBSERVED_PATH_OBSERVED".to_string(),
+            violation_description: String::new(),
+            expected_condition: "verified".to_string(),
+            observed_condition: "verified".to_string(),
+            affected_paths: Vec::new(),
+            required_steps: Vec::new(),
+            autonomous_remediation_permitted: true,
+            human_authorization_required: false,
+            evidence_for_revalidation: Vec::new(),
+            related_rules: Vec::new(),
+        },
+        process_conformance: RuleVerdict::Pass,
+        observation_coverage: RuleVerdict::Pass,
+        full_host_coverage: RuleVerdict::Unverifiable,
+        binding: Some(Binding {
+            observation_run_id: "run_cli_loops_2957".to_string(),
+            proof_plan_digest: "sha256:plan".to_string(),
+            subject: MaterialIdentity {
+                repository: "fixture".to_string(),
+                work_branch: "master".to_string(),
+                head_revision: head_sha.clone(),
+                base_branch: "master".to_string(),
+                accepted_base_revision: head_sha.clone(),
+                history_digest: "sha256:hist".to_string(),
+                tree_digest: "sha256:tree".to_string(),
+                configuration_digest: "sha256:cfg".to_string(),
+                workflow_digest: "sha256:wf".to_string(),
+                toolchain_digest: "sha256:tc".to_string(),
+                candidate_digest: "sha256:cand".to_string(),
+            },
+            execution: ExecutionStateBinding {
+                schema_version: "1.0.0".to_string(),
+                task_id: "task_cli_2957".to_string(),
+                run_id: "run_cli_loops_2957".to_string(),
+                intent_id: "intent:cli-request".to_string(),
+                head_revision: head_sha.clone(),
+                work_branch: "master".to_string(),
+                material_digest: "sha256:mat".to_string(),
+                plan_digest: "sha256:plan".to_string(),
+                trajectory_digest: "sha256:traj".to_string(),
+                validation_epoch_digest: "sha256:ep".to_string(),
+                governance_digest: "sha256:gov".to_string(),
+                policy_digest: "sha256:pol".to_string(),
+                task_custody_digest: "sha256:cust".to_string(),
+                required_approvals: Vec::new(),
+            },
+            instruction_revision: "rev-1".to_string(),
+            actor: "kernel_mediated_native_runner".to_string(),
+            lease_generation: 1,
+            producer: format!("decapod-native-runner/{}", env!("CARGO_PKG_VERSION")),
+        }),
+        events,
+        reason: "observed".to_string(),
+    };
+
+    let obs_path = root.join(".decapod/managed/artifacts/validation/observed-path.json");
+    fs::create_dir_all(obs_path.parent().unwrap()).unwrap();
+    let pass_event = Event {
+        sequence: 1,
+        operation_id: "loop:verify:attempt:2".to_string(),
+        previous: None,
+        event_id: "ev_witness_pass_2".to_string(),
+        check: CheckKey {
+            provider: Provider::Native,
+            workflow: "local".to_string(),
+            job: "verify".to_string(),
+            matrix: BTreeMap::new(),
+            profile: "default".to_string(),
+        },
+        kind: "terminal_result".to_string(),
+        outcome: "pass".to_string(),
+    };
+    fs::write(
+        &obs_path,
+        serde_json::to_string_pretty(&make_judgment(vec![pass_event.clone()])).unwrap(),
+    )
+    .unwrap();
+
+    let witnessed = obs::project_execution_telemetry(&root, &q).unwrap();
+    assert_eq!(witnessed.total_invocations, 2);
+    assert_eq!(witnessed.useful_work.verified_useful_work_numerator, 1);
+    assert_eq!(witnessed.independently_evidenced_attempts, 1);
+    assert_eq!(witnessed.recovery_transitions, 1);
+    assert_eq!(witnessed.disputed_attempts, 0);
+
+    // 3. Repeat an identical witness copy -> totals stay fixed (no double counting!).
+    let repeat_event = Event {
+        sequence: 2,
+        event_id: "ev_witness_pass_2_copy".to_string(),
+        previous: Some("ev_witness_pass_2".to_string()),
+        ..pass_event.clone()
+    };
+    fs::write(
+        &obs_path,
+        serde_json::to_string_pretty(&make_judgment(vec![pass_event.clone(), repeat_event]))
+            .unwrap(),
+    )
+    .unwrap();
+    let repeated = obs::project_execution_telemetry(&root, &q).unwrap();
+    assert_eq!(repeated.total_invocations, 2);
+    assert_eq!(repeated.useful_work.verified_useful_work_numerator, 1);
+    assert_eq!(repeated.recovery_transitions, 1);
+
+    // 4. Conflicting witness copy on attempt 2 -> disputed, excluded from verified work!
+    let conflict_event = Event {
+        sequence: 2,
+        event_id: "ev_witness_fail_2".to_string(),
+        previous: Some("ev_witness_pass_2".to_string()),
+        outcome: "fail".to_string(),
+        ..pass_event.clone()
+    };
+    fs::write(
+        &obs_path,
+        serde_json::to_string_pretty(&make_judgment(vec![pass_event, conflict_event])).unwrap(),
+    )
+    .unwrap();
+    let disputed = obs::project_execution_telemetry(&root, &q).unwrap();
+    assert_eq!(disputed.total_invocations, 2);
+    assert_eq!(disputed.disputed_attempts, 1);
+    assert_eq!(disputed.useful_work.verified_useful_work_numerator, 0);
+    assert!(
+        disputed
+            .integrity_findings
+            .iter()
+            .any(|f| f.code == "conflicting_attempt_record")
+    );
+}

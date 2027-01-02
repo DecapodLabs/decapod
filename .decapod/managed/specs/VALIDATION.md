@@ -1,3 +1,11 @@
+## Per-Attempt Verified Work & Scoped Recovery Telemetry Verification (#2957)
+
+- **Unit & integration verification suites (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`, `tests/trajectory_cli.rs`, `tests/observability_projections.rs`)**:
+  - `telemetry::tests::telemetry_dedupes_duplicates_retains_cancelled_redacts_secrets_and_keeps_missing_null`, `issue_2957_scoped_recovery_unrelated_op_unordered_pair_and_bucket_totals`, and `issue_2957_scope_filtering_before_id_consumption_and_no_unbound_inheritance`: prove duplicate/conflict handling, scoped failure-to-retry recovery counted in the completing attempt's bucket (0 after unrelated pass B, 0 for unordered pair C, 1 after linked retry of A), exact totals == sum of buckets including `"unbucketed:no_timestamp"`, zero-denominator unavailability (`unavailable_zero_denominator`), input-reversal invariance, scope filtering before ID consumption, and rejection of unbound scope inheritance.
+  - `tests/trajectory_cli.rs::issue_2957_two_attempt_loop_counts_verified_work_and_recovery_once`: extends the real CLI two-attempt trajectory fixture; proves string `proof_refs` on attempt 2 yields 2 distinct attempts and 0 verified outcomes, binding an independent `observed-path.json` pass to attempt 2 yields 2 attempts / 1 verified outcome / 1 recovery, repeating an identical witness preserves totals, and adding a conflicting witness marks the attempt disputed with 0 verified outcomes.
+  - `tests/observability_projections.rs::issue_2957_reuse_loop_name_plan_order_omitted_binding_and_head_advance_scopes`, `issue_2957_upstream_pagination_missing_source_and_repeated_page_idempotence`, and `issue_2957_cli_and_rpc_parity_with_witnessed_success_and_zero_mutations`: prove loop-name reuse across tasks/runs, plan-order invariance, omitted-binding non-inheritance, historical vs current scope queries after advancing `HEAD`, upstream `limit: 2` / `after_seq` / missing `governance.json` coverage propagation and repeated-page idempotence, and exact CLI (`decapod observe telemetry`) vs RPC (`observe.telemetry`) parity including a fully verified success (catching blanket rejection) with byte-identical non-mutation.
+- **Verification scope & boundary notes**: Remote GitHub Actions validation via `decapod validate` exercises full library tests, `trajectory_cli`, `observability_projections`, `clippy`, `rustfmt`, living-spec integrity, and governance checkpoints. Live hosted cloud telemetry readback remains outside offline local fixtures (covered by cloud-profile fail-closed boundary tests).
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3610,7 +3618,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

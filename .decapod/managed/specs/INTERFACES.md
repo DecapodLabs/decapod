@@ -10,6 +10,15 @@
 - **Host validation slot release helper (`#2948`)**:
   - `src/decapod/core/validate_slot.rs`: exports `pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool`, enforced structurally prior to `run_current_workbranch_readiness_with` in `src/decapod/validation_scope.rs` and verified end-to-end in `tests/local_preflight_2848.rs`.
 
+## Per-Attempt Execution Telemetry & Coverage Interfaces (#2957)
+
+- **Additive wire-compatible `decapod.execution-telemetry.v1` contracts (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - `TelemetryProjectionQuery`: adds optional `#[serde(default)] pub run_id: Option<String>` (also parsed from `GET /observe/v1/telemetry?run_id=...`).
+  - `TelemetryEventSample` (now `Default`): adds optional `run_id`, `loop_id`, `attempt`, `operation_key`, `retry_of_event_id`, `receipt_ref`, and `declared_proof_refs` (`#[serde(default)]`).
+  - `UsefulWorkRatio`: adds `eligible_population: u64`, `uncovered_scope_count: u64`, and `ratio_status: String` (`available | unavailable_zero_denominator | unavailable_missing_denominator`), keeping `ratio_verified_per_human_attention: None` on zero or missing denominators.
+  - `ExecutionTelemetryProjection`: adds `declared_attempts_observed: u64`, `independently_evidenced_attempts: u64`, `disputed_attempts: u64`, and `count_differences_by_reason: BTreeMap<String, u64>`.
+  - Bounded integrity/reason codes: `uncorroborated_declared_claim`, `declared_proof_ref_uncorroborated`, `duplicate_event_id`, `conflicting_attempt_record`, `mismatched_task_join`, `unresolved_task_binding`, `mismatched_run_join`, `unresolved_run_binding`, `mismatched_source_join`, `unresolved_source_head_binding`, `partial_or_cancelled_run`, and `GOVERNANCE_DOCUMENT_MISSING`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4481,7 +4490,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

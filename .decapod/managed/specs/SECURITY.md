@@ -4,6 +4,13 @@
 - **Fail-closed workstream consolidation custody (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Default `reconcile-merge` always rejects distinct unaccepted workstreams (`GOVERNANCE_MERGE_AUTHORITY_CONFLICT`). Explicit `--consolidate-workstreams` refuses empty reasons (`GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`), mismatched `HEAD`/`MERGE_HEAD` identities (`GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`), conflicting `target_base`, conflicting claim edits, dropped Living Specs headings (`SPEC_HEADING_REGRESSION`), or any parent lacking an unbroken `inspect_checkpoint_history` chain (`GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`), always clears `sections["validation"]` so proof must be re-established on the merged tree, and preserves `ours.checkpoints` verbatim while recording an immutable `WorkstreamConsolidation` audit trail.
 - **Scoped OS `flock` slot release (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**: Releasing the host-local compute slot via `release_before_remote_wait` occurs strictly after local preflight succeeds and strictly before remote provider polling, never weakens local validation serialization in `run_validate_command_local`, clears lockfile metadata before `std::process::exit(1)` on fast-fail gates, and preserves `INV-DAEMONLESS` (pure OS kernel `flock`, zero background daemons).
 
+## Non-Authoritative Telemetry Attribution & Anti-Inflation Boundaries (#2957)
+
+- **Zero self-attestation credit, zero scope inheritance, and fail-closed conflict handling (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`)**:
+  - Declared trajectory loops carrying non-empty string `proof_refs` can never credit `verified_useful_work_numerator` or `recovery_transitions`; only independently verified/witnessed records bound to the exact attempt and matching candidate revision earn credit, while declared activity remains visible for diagnostic effort accounting.
+  - Unbound task, run, or candidate head fields never inherit the caller's query filter, `plan.todo_ids[0]` list order, or current `HEAD`; out-of-scope events never consume attempt IDs or suppress in-scope records; conflicting copies remain disputed (`conflicting_attempt_record`) and excluded from verified work regardless of input order; unordered pairs and unrelated operations cannot manufacture recovery counts; and upstream pagination limits or missing sources always survive in `coverage` (`has_more`, `partial_response`, `TotalsSemantics::Capped`/`Unknown`).
+  - `observe.telemetry` across library, CLI, RPC, and HTTP remains strictly read-only (`read_only = true`, `authoritative = false`), performs zero repository/SQLite writes, and confers zero admission or publication authority.
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2323,7 +2330,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
