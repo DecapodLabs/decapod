@@ -964,4 +964,88 @@ fn stale_spec_review_diagnostic_reports_base_ref_and_head_ref() {
         err_head.contains("head_ref=HEAD"),
         "expected head_ref=HEAD in diagnostic, got: {err_head}"
     );
+    // All stale canonical specs should be surfaced in a single verification error (#2951).
+    for spec_path in crate::plan_governance::PUBLICATION_REVIEW_SPECS {
+        assert!(
+            err_worktree.contains(spec_path),
+            "expected {spec_path} in aggregated STALE_SPEC_REVIEW diagnostic, got: {err_worktree}"
+        );
+    }
+}
+
+#[test]
+fn verify_publication_spec_reviews_aggregates_all_missing_specs_and_fast_fail_codes_2951() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    run_git_checked(root, &["init", "-b", "master"]);
+    run_git_checked(root, &["config", "user.email", "test@example.com"]);
+    run_git_checked(root, &["config", "user.name", "Test"]);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
+    refresh_specs_artifacts(root).unwrap();
+    run_git_checked(root, &["add", "."]);
+    run_git_checked(root, &["commit", "-m", "base"]);
+    let base = String::from_utf8(
+        std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(root)
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 2 }\n").unwrap();
+    crate::plan_governance::init_plan(
+        root,
+        crate::plan_governance::InitPlanInput {
+            title: "Test missing spec aggregation".to_string(),
+            intent: "Test missing spec aggregation".to_string(),
+            todo_ids: vec![],
+            proof_hooks: vec![],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: crate::plan_governance::ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+
+    let err = verify_publication_spec_reviews(root, &base, None)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err.contains("SPEC_REVIEW_REQUIRED:"),
+        "primary error code must remain SPEC_REVIEW_REQUIRED, got: {err}"
+    );
+    for spec_path in crate::plan_governance::PUBLICATION_REVIEW_SPECS {
+        assert!(
+            err.contains(spec_path),
+            "expected missing spec {spec_path} to be reported in one pass, got: {err}"
+        );
+    }
+
+    assert_eq!(
+        crate::classify_fast_fail_blocker_code(
+            "Validation error: GOVERNANCE_CHECKPOINT_MISSING: commit abc needs checkpoint"
+        ),
+        "GOVERNANCE_CHECKPOINT_MISSING"
+    );
+    assert_eq!(
+        crate::classify_fast_fail_blocker_code("NEEDS_PLAN_APPROVAL: plan is DRAFT"),
+        "NEEDS_PLAN_APPROVAL"
+    );
+    assert_eq!(
+        crate::classify_fast_fail_blocker_code("SPEC_REVIEW_DECISION_REQUIRED: pending human"),
+        "SPEC_REVIEW_DECISION_REQUIRED"
+    );
+    assert_eq!(
+        crate::classify_fast_fail_blocker_code("SPEC_REVIEW_REASON_INSUFFICIENT: terse"),
+        "SPEC_REVIEW_REASON_INSUFFICIENT"
+    );
 }

@@ -5002,38 +5002,51 @@ pub(crate) fn verify_spec_reviews(repo_root: &Path, base: &str) -> Result<(), De
 }
 
 /// Fast (<50ms) deterministic structural readiness preflight evaluated before
-/// spawning multi-minute proof suites (`#2759`). Checks spec review freshness
-/// (`STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `SPEC_REVIEW_REQUIRED`,
-/// `SPEC_MATERIALITY_CONTRADICTION`), checkpoint coverage, and (when
-/// `check_manifest_freshness` is true) specs manifest fingerprint freshness.
-pub(crate) fn verify_fast_structural_readiness_prerequisites(
+/// spawning multi-minute proof suites (`#2759`, `#2848`, `#2951`). Collects all
+/// independent structural blockers (spec review freshness, stale specs manifest,
+/// checkpoint coverage, disk headroom, and remote CLI fast preflight) in one
+/// pass so operators can fix every structural prerequisite before re-running.
+pub(crate) fn collect_fast_structural_readiness_errors(
     repo_root: &Path,
     check_manifest_freshness: bool,
-) -> Result<(), DecapodError> {
+) -> Vec<DecapodError> {
+    let mut errors = Vec::new();
     let base = resolve_base_branch(repo_root, None);
     let Some(base_ref) = base_ref_for_branch(repo_root, &base) else {
-        return Ok(());
+        return errors;
     };
     let dir = repo_root.to_str().unwrap_or(".");
-    let same_commit = Command::new("git")
+    match Command::new("git")
         .args(["-C", dir, "rev-parse", base_ref.as_str(), "HEAD"])
         .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
-    if same_commit.status.success() {
-        let stdout = String::from_utf8_lossy(&same_commit.stdout);
-        let revs: Vec<&str> = stdout
-            .lines()
-            .map(str::trim)
-            .filter(|line| !line.is_empty())
-            .collect();
-        if revs.len() == 2 && revs[0] == revs[1] {
-            return Ok(());
+    {
+        Ok(same_commit) if same_commit.status.success() => {
+            let stdout = String::from_utf8_lossy(&same_commit.stdout);
+            let revs: Vec<&str> = stdout
+                .lines()
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .collect();
+            if revs.len() == 2 && revs[0] == revs[1] {
+                return errors;
+            }
+        }
+        Ok(_) => {}
+        Err(err) => {
+            errors.push(DecapodError::IoError(err));
+            return errors;
         }
     }
     // 1. Spec review freshness (`STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, etc.)
     // Only fail fast when a governed plan exists with PR diff changes.
-    if crate::plan_governance::load_plan(repo_root)?.is_some() {
-        publication::verify_spec_reviews(repo_root, &base)?;
+    match crate::plan_governance::load_plan(repo_root) {
+        Ok(Some(_)) => {
+            if let Err(err) = publication::verify_spec_reviews(repo_root, &base) {
+                errors.push(err);
+            }
+        }
+        Ok(None) => {}
+        Err(err) => errors.push(err),
     }
     // 2. Checkpoint coverage and manifest freshness (only when caller did not ask
     // `--refresh-specs` to auto-heal generated projections first).
@@ -5042,15 +5055,17 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
             && let Ok(current_fp) = project_specs::repo_signal_fingerprint(repo_root)
             && manifest.repo_signal_fingerprint != current_fp
         {
-            return Err(DecapodError::ValidationError(format!(
+            errors.push(DecapodError::ValidationError(format!(
                 "STALE_SPECS_MANIFEST: .decapod/managed/specs/manifest.json repo_signal_fingerprint ({}) differs from current repository ({current_fp}). Run `decapod rpc --op specs.refresh` (or `decapod validate --refresh-specs`), update/review specs, checkpoint, and rerun `decapod validate`.",
                 manifest.repo_signal_fingerprint
             )));
         }
-        if repo_root.join(".decapod/governance.json").exists() {
-            crate::core::governance_document::verify_pr_continuation_for_target(
+        if repo_root.join(".decapod/governance.json").exists()
+            && let Err(err) = crate::core::governance_document::verify_pr_continuation_for_target(
                 repo_root, &base_ref, "HEAD", &base,
-            )?;
+            )
+        {
+            errors.push(err);
         }
     }
     // 3. Fast (<50ms) disk-headroom preflight against the committed/default workspace
@@ -5070,11 +5085,13 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
         let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
             .trim()
             .to_owned();
-        if !base_commit.is_empty() {
-            crate::core::workspace_capacity::require_validate_disk_headroom(
+        if !base_commit.is_empty()
+            && let Err(err) = crate::core::workspace_capacity::require_validate_disk_headroom(
                 repo_root,
                 &base_commit,
-            )?;
+            )
+        {
+            errors.push(err);
         }
     }
     // 4. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
@@ -5088,12 +5105,35 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
                 || cfg.proof.validation_buildkite_preflights
         })
         .unwrap_or(false);
-    if uses_remote_preflight {
-        crate::core::validation_runtime::local_preflight::verify_remote_cli_fast_preflight(
-            repo_root, &base_ref,
-        )?;
+    if uses_remote_preflight
+        && let Err(err) =
+            crate::core::validation_runtime::local_preflight::verify_remote_cli_fast_preflight(
+                repo_root, &base_ref,
+            )
+    {
+        errors.push(err);
     }
-    Ok(())
+    errors
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn verify_fast_structural_readiness_prerequisites(
+    repo_root: &Path,
+    check_manifest_freshness: bool,
+) -> Result<(), DecapodError> {
+    let mut errors = collect_fast_structural_readiness_errors(repo_root, check_manifest_freshness);
+    if errors.is_empty() {
+        return Ok(());
+    }
+    if errors.len() == 1 {
+        return Err(errors.remove(0));
+    }
+    let combined = errors
+        .into_iter()
+        .map(|e| e.to_string())
+        .collect::<Vec<_>>()
+        .join("\n");
+    Err(DecapodError::ValidationError(combined))
 }
 
 pub(crate) fn verify_current_publication_prerequisites_for_agent(
