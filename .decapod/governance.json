@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "accepted_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1375,6 +1375,7 @@
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
+      "trajectory:ebe62d2850b25cf0": "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands.",
       "trajectory:ec49216a39e5bf93": "The config decision is cooperative; its author and agent labels are not authenticated.",
       "trajectory:ecfec9650d4ed288": "Independent standalone validation exposed four stale generated release-bound entrypoints; supported init refresh changed headers only, required graph preserved.",
       "trajectory:f000bb05667cb46e": "No actual four-target release artifact build is scheduled by ordinary source preflight;1049 latency improvement remains unmeasured",
@@ -1386,57 +1387,72 @@
     }
   },
   "change": {
-    "id": "change_01MB9XXF4ACMEAM3HAEZRFBJS8",
-    "base_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "id": "change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+    "base_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "target_base": "origin/master"
   },
   "claims": {
-    "stage-pr-verdict-2916": {
-      "statement": "The staged PR-only verdict fixture in tests/fixtures/ci-pr-verdict-2916.yml appends one PR source verdict job atop the unchanged #2642 CI workflow graph, is admitted strictly at .github/workflows/ci.yml via readiness_profile::PR_VERDICT_WORKFLOW_DIGEST, rejects incomplete, non-PR, stale-head, or stale-base evidence, and makes zero live workflow or branch-protection changes.",
-      "falsifier": "PR_VERDICT_WORKFLOW_DIGEST disagrees with tests/fixtures/ci-pr-verdict-2916.yml, alters any existing ci.yml job or active workflow/rulesets, or admits missing, failed, cancelled, queued, skipped-required, push-substituted, or stale head/base observations.",
+    "claim:audited-workstream-consolidation-2830": {
+      "statement": "decapod govern artifacts reconcile-merge keeps default cross-workstream merges fail-closed and supports explicit audited --consolidate-workstreams verifying both parents' checkpoint histories, recording WorkstreamConsolidation, clearing validation receipts, and passing verify-checkpoints (#2830)",
+      "falsifier": "Default reconcile-merge accepts distinct unaccepted workstreams, or --consolidate-workstreams admits blank reason, mismatched IDs, or unproven parent branches",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "tests/merged_governance_journal_1780.rs::cli_reconcile_merge_never_promotes_failed_or_missing_proof_and_refuses_conflicts",
+        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
+      ]
+    },
+    "claim:release-slot-before-remote-wait-2948": {
+      "statement": "run_validate_command_remote releases ValidateSlotGuard via release_before_remote_wait after local preflight and strictly before remote provider polling so concurrent local --wait-for-slot runs are never starved while local validation retains slot serialization (#2948)",
+      "falsifier": "Remote validation retains slot 0 across run_current_workbranch_readiness_with or blocks a second max_local_slots=1 validator after local preflight",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validate_slot.rs::tests::release_before_remote_wait_unlocks_slot_immediately_for_second_validator_2948",
+        "src/decapod/validation_scope.rs::tests::cli_rpc_and_publish_wiring_leave_local_suite_outside_true_path",
+        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948"
+      ]
+    },
+    "claim:remote-tag-drift-2582": {
+      "statement": "verify_remote_tags fails closed with REMOTE_TAGS_UNFETCHED and git fetch origin --tags guidance when only remote-only tags differ, while distinguishing local unpublished and mismatched tags and deduplicating repeated text blockers via format_blockers_text (#2582)",
+      "falsifier": "Unfetched remote tags silently pass or lack fetch hint, local unpublished tags suggest fetching, or 39 repeated REQUIRED_PROOF_NOT_AUTHENTICATED blockers print 39 identical text lines",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_distinguishes_local_unpublished_and_mismatched_tags_2582",
+        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
+        "tests/local_preflight_2848.rs::format_blockers_text_deduplicates_repeated_unauthenticated_proofs_2582"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "stage-pr-verdict-2916-ed6a9afe5",
-      "summary": "Stage PR-only verdict fixture (47adbf57...), PR_VERDICT_WORKFLOW_DIGEST, regression tests, v0.209.2 managed projections, and living specs atop post-#2939/v0.209.2 master (ed6a9afe5) with full Git history; live workflows and rulesets untouched.",
-      "input_digest": "sha256:704ff1c6fd920a8c6cc14e9088f67ae175e7b5162aeec302655a0df32354ceb8",
+      "id": "ckpt-fix-2582-2830-2948",
+      "summary": "Fix #2582 unfetched remote tag diagnostics and blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 local validate slot release before remote CI polling",
+      "input_digest": "sha256:c37031caa7669986eecc11fd20a42f2cd5404b129adf8f687c5fc9865efd7bef",
       "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
+        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948",
+        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8": {
+    "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml",
-        ".decapod/managed/specs",
-        ".decapod/config.toml"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
-      "refined_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "raw_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "refined_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1449,7 +1465,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1457,56 +1473,84 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Staged PR verdict adds only a next-hop digest constant, offline test, and fixture without changing runtime architecture or live workflows; post-#2939 architecture prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "dd8bc7ffcd1a1ed9e94dcce340553f0ffd108c87eefb6b782c1b6acf14b5ef6e"
+          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
+          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
+          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "spec_material_hash": "6f764c9f0fe7d799989025fdf3215429654cfc229c96594487e6b1b259def5b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added staged PR source verdict contract and readiness_profile::PR_VERDICT_WORKFLOW_DIGEST interface documentation for #2916 while preserving all #2939/#2879/#2910 interface contracts.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "c25d360ffb23866ff9e83f41148ceba37a79298a426a5611017477377916d878"
+          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
+          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
+          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "spec_material_hash": "c99e84f959f5b55ca7ba6b169c85733f7cd3d1855cf8e9e4d1e83d257b102a8a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Controller release, live workflow activation, and policy-owner branch-protection enforcement remain separately governed after this staging PR; post-#2939 release/recovery operations prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
+          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
+          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2916 staged PR verdict read-only evidence boundaries and forge enforcement separation alongside #2248 and #2939 security boundaries.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
+          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
+          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
+          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "spec_material_hash": "69e445b009f83b627a47eb04699427ffcfa49d2f108b9048e4ea18e33c3fb1e3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)",
+      "title": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
       "todo_ids": [
-        "cicd_01mb9xt9329y8ngw"
+        "bugs_01mba89k2w8730t8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798853734Z"
+      "updated_at": "1798893061Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e7caa0950fa03efbbe5849872b97e429f385c0d330c5ab059256e098d09d48e",
+      "artifact_hash": "sha256:c40c44ee7a4ad545a50011a76989a0af57b83f69f4a955ed4a187b868f323358",
       "checks": [
         {
-          "name": "fmt",
+          "name": "clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "docs_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "governance_document_tests",
+          "status": "passed"
+        },
+        {
+          "name": "local_preflight_2848",
+          "status": "passed"
+        },
+        {
+          "name": "merged_governance_journal_1780",
+          "status": "passed"
+        },
+        {
+          "name": "snapshot_provider_tests",
+          "status": "passed"
+        },
+        {
+          "name": "validate_slot_tests",
           "status": "passed"
         }
       ],
@@ -1515,20 +1559,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+            "detail": "trajectory:branch_01MBA8CWV8CA59DBHSVZXM8ST0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1537,88 +1581,83 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB9XXFB7JKFQBG1TSETPVY0R": {
+          "branch_01MBA8CWV8CA59DBHSVZXM8ST0": {
             "evidence_only": true,
-            "id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
+            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/Dockerfile.decapod",
-                  "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
+                  "src/decapod/core/snapshot_provider/snapshot.rs",
+                  "src/decapod/core/snapshot_provider/snapshot/tests.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "src/decapod/core/validate_slot.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/validation_scope.rs",
+                  "tests/merged_governance_journal_1780.rs",
+                  "tests/local_preflight_2848.rs",
+                  "tests/unit/core/governance_document_tests.rs",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/config-schema.md"
                 ],
                 "proof_refs": [
-                  "fmt"
+                  "validate_slot_tests",
+                  "snapshot_provider_tests",
+                  "governance_document_tests",
+                  "merged_governance_journal_1780",
+                  "local_preflight_2848",
+                  "docs_manifest_parity",
+                  "doc_alignment",
+                  "clippy_all_targets"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-                ]
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "decapod govern project-check --refresh-specs",
-        "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
-      ],
-      "inspected_files": [
-        ".github/workflows/ci.yml",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs"
-      ],
-      "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
       "modified_files": [
-        ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "docs/agent/command-contracts.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/snapshot_provider/snapshot.rs",
+        "src/decapod/core/snapshot_provider/snapshot/tests.rs",
+        "src/decapod/core/validate_slot.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/validation_scope.rs",
+        "tests/local_preflight_2848.rs",
+        "tests/merged_governance_journal_1780.rs",
+        "tests/unit/core/governance_document_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "root"
       ],
-      "run_id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+      "run_id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb9xt9329y8ngw",
+      "task_id": "bugs_01mba89k2w8730t8",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

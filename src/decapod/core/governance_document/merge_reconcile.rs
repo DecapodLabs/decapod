@@ -15,12 +15,24 @@ use crate::core::trajectory::{
 use crate::plan_governance::{GovernedPlan, SpecReview};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Options controlling `reconcile-merge` behavior (#2909).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// Explicit audited request to consolidate two independently checkpoint-proven
+/// unaccepted workstreams into the primary workstream's custody (#2830).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConsolidateWorkstreamsRequest {
+    pub primary_change_id: String,
+    pub absorbed_change_id: String,
+    pub reason: String,
+}
+
+/// Options controlling `reconcile-merge` behavior (#2909, #2830).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ReconcileMergeOptions {
     /// Explicitly acknowledge intentional removal of accepted-base `## ` Living
     /// Specs headings instead of failing closed with `SPEC_HEADING_REGRESSION`.
     pub allow_dropped_spec_headings: bool,
+    /// Explicitly authorize consolidating two distinct, independently
+    /// checkpoint-proven unaccepted workstreams under primary custody (#2830).
+    pub consolidate_workstreams: Option<ConsolidateWorkstreamsRequest>,
 }
 
 /// Outcome returned by [`reconcile_merge_with_options`], pairing the reconciled
@@ -49,7 +61,7 @@ pub(crate) fn preview_reconcile_merge(
         root,
         &["rev-parse", "--verify", &format!("{merge_head}^{{commit}}")],
     )?;
-    compute_reconciled_merge(root, &head, &merge_head)
+    compute_reconciled_merge(root, &head, &merge_head, &ReconcileMergeOptions::default())
 }
 
 /// Reconcile an in-progress Git merge of `.decapod/governance.json` from
@@ -78,7 +90,7 @@ pub fn reconcile_merge_with_options(
             })?;
         let head = immutable_archive_git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?;
 
-        let reconciled = compute_reconciled_merge(root, &head, &merge_head)?;
+        let reconciled = compute_reconciled_merge(root, &head, &merge_head, &options)?;
         let spec_heading_audit = if let Some(base_commit) =
             resolve_accepted_base_commit(root, &reconciled, &head, &merge_head)
         {
@@ -143,6 +155,7 @@ fn compute_reconciled_merge(
     root: &Path,
     head: &str,
     merge_head: &str,
+    options: &ReconcileMergeOptions,
 ) -> Result<GovernanceDocument, DecapodError> {
     let ours_doc = committed_governance(root, head)?;
     let theirs_doc = committed_governance(root, merge_head)?;
@@ -184,7 +197,7 @@ fn compute_reconciled_merge(
             theirs
         }
         (Some(ours), Some(theirs), base) => {
-            reconcile_pair(root, head, merge_head, ours, theirs, base)?
+            reconcile_pair(root, head, merge_head, ours, theirs, base, options)?
         }
     };
 
@@ -285,6 +298,7 @@ fn reconcile_pair(
     ours: GovernanceDocument,
     theirs: GovernanceDocument,
     base: Option<GovernanceDocument>,
+    options: &ReconcileMergeOptions,
 ) -> Result<GovernanceDocument, DecapodError> {
     match (&ours.change, &theirs.change) {
         (Some(c_ours), Some(c_theirs)) if c_ours.id != c_theirs.id => {
@@ -306,9 +320,20 @@ fn reconcile_pair(
                     base.as_ref(),
                 );
             }
+            if let Some(request) = options.consolidate_workstreams.as_ref() {
+                return reconcile_workstream_consolidation(
+                    root,
+                    head,
+                    merge_head,
+                    ours,
+                    theirs,
+                    base.as_ref(),
+                    request,
+                );
+            }
             return Err(invalid(format!(
-                "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: cannot merge two distinct unaccepted workstreams ('{}' vs '{}')",
-                c_ours.id, c_theirs.id
+                "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: cannot merge two distinct unaccepted workstreams ('{}' vs '{}'); pass --consolidate-workstreams --primary '{}' --absorbed '{}' --reason \"<why>\" if consolidation is explicitly authorized",
+                c_ours.id, c_theirs.id, c_ours.id, c_theirs.id
             )));
         }
         (Some(c_ours), None) => {
@@ -347,6 +372,123 @@ fn reconcile_pair(
     }
 
     reconcile_same_workstream(ours, theirs, base)
+}
+
+/// Consolidate two independently checkpoint-proven, unaccepted workstreams under
+/// primary (`HEAD`) custody when explicitly authorized (#2830).
+///
+/// Fails closed unless:
+/// - `request.reason` is non-empty,
+/// - `request.primary_change_id == HEAD.change.id` and
+///   `request.absorbed_change_id == MERGE_HEAD.change.id`,
+/// - both `HEAD` and `MERGE_HEAD` pass `inspect_checkpoint_history` (`history_proven == true`),
+/// - claims, resolutions, and baseline policy merge without authority conflict.
+fn reconcile_workstream_consolidation(
+    root: &Path,
+    head: &str,
+    merge_head: &str,
+    mut ours: GovernanceDocument,
+    theirs: GovernanceDocument,
+    base: Option<&GovernanceDocument>,
+    request: &ConsolidateWorkstreamsRequest,
+) -> Result<GovernanceDocument, DecapodError> {
+    let reason = request.reason.trim();
+    if reason.is_empty() {
+        return Err(invalid(
+            "GOVERNANCE_CONSOLIDATION_REASON_REQUIRED: --consolidate-workstreams requires a non-empty --reason",
+        ));
+    }
+    let c_ours = ours.change.as_ref().ok_or_else(|| {
+        invalid("GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch lacks PR identity")
+    })?;
+    let c_theirs = theirs.change.as_ref().ok_or_else(|| {
+        invalid("GOVERNANCE_MERGE_AUTHORITY_CONFLICT: incoming branch lacks PR identity")
+    })?;
+    if request.primary_change_id.trim() != c_ours.id
+        || request.absorbed_change_id.trim() != c_theirs.id
+    {
+        return Err(invalid(format!(
+            "GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH: expected primary='{}' and absorbed='{}', but HEAD has '{}' and MERGE_HEAD has '{}'",
+            request.primary_change_id.trim(),
+            request.absorbed_change_id.trim(),
+            c_ours.id,
+            c_theirs.id,
+        )));
+    }
+
+    let primary_history =
+        inspect_checkpoint_history(root, &c_ours.base_commit, head, Some(&c_ours.target_base))?;
+    if !primary_history.history_proven {
+        return Err(invalid(format!(
+            "GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM: primary workstream '{}' ({head}) lacks a proven checkpoint chain ({} finding(s))",
+            c_ours.id,
+            primary_history.findings.len(),
+        )));
+    }
+    let absorbed_history = inspect_checkpoint_history(
+        root,
+        &c_theirs.base_commit,
+        merge_head,
+        Some(&c_theirs.target_base),
+    )?;
+    if !absorbed_history.history_proven {
+        return Err(invalid(format!(
+            "GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM: absorbed workstream '{}' ({merge_head}) lacks a proven checkpoint chain ({} finding(s))",
+            c_theirs.id,
+            absorbed_history.findings.len(),
+        )));
+    }
+
+    let base_policy = base.map(|b| &b.baseline.policy);
+    ours.baseline.policy = merge_btreemap_3way(
+        base_policy,
+        &ours.baseline.policy,
+        &theirs.baseline.policy,
+        "baseline.policy",
+    )?;
+    ours.resolutions = merge_btreemap_3way(
+        base.map(|b| &b.resolutions),
+        &ours.resolutions,
+        &theirs.resolutions,
+        "resolutions",
+    )?;
+    for (key, value) in &theirs.baseline.unresolved {
+        if !ours.baseline.unresolved.contains_key(key)
+            && !ours.resolutions.contains_key(key)
+            && !base.is_some_and(|b| b.baseline.unresolved.contains_key(key))
+        {
+            ours.baseline.unresolved.insert(key.clone(), value.clone());
+        }
+    }
+    ours.claims = merge_claims_3way(base.map(|b| &b.claims), &ours.claims, &theirs.claims)?;
+
+    // Carry forward any prior consolidation audit records from the absorbed
+    // branch without duplication, then append this audited consolidation event.
+    for prior in theirs.consolidations {
+        if !ours.consolidations.contains(&prior) {
+            ours.consolidations.push(prior);
+        }
+    }
+    let absorbed_checkpoint_ids: Vec<String> =
+        theirs.checkpoints.iter().map(|c| c.id.clone()).collect();
+    let audit_record = WorkstreamConsolidation {
+        primary_change_id: c_ours.id.clone(),
+        absorbed_change_id: c_theirs.id.clone(),
+        primary_head_commit: head.to_string(),
+        absorbed_head_commit: merge_head.to_string(),
+        absorbed_base_commit: c_theirs.base_commit.clone(),
+        target_base: c_ours.target_base.clone(),
+        reason: reason.to_string(),
+        absorbed_checkpoint_ids,
+        recorded_at: crate::core::time::now_epoch_z(),
+    };
+    if !ours.consolidations.contains(&audit_record) {
+        ours.consolidations.push(audit_record);
+    }
+
+    // Never keep prior validation receipts across a multi-workstream merge.
+    ours.sections.remove("validation");
+    Ok(ours)
 }
 
 /// Retain the complete active workstream journal when merging accepted target
@@ -431,6 +573,12 @@ fn reconcile_same_workstream(
         &ours.checkpoints,
         &theirs.checkpoints,
     )?;
+    let mut consolidations = ours.consolidations.clone();
+    for entry in &theirs.consolidations {
+        if !consolidations.contains(entry) {
+            consolidations.push(entry.clone());
+        }
+    }
 
     let merged_plan = merge_plan_section(
         base_ref
@@ -463,6 +611,7 @@ fn reconcile_same_workstream(
         claims,
         resolutions,
         checkpoints,
+        consolidations,
         intents: BTreeMap::new(),
         epochs,
         sections: BTreeMap::new(),
