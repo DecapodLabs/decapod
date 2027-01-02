@@ -305,6 +305,15 @@ without these guarantees stays on serial admission (#2638).
   - Rejects ordinary and manual source merges when any applicable GitHub Actions check (including `Tests (integration)`) is queued, unassigned, in-progress, missing, failed, cancelled, or skipped (`UnassignedOrQueuedRequiredJob`, `MissingRequiredActionsJob`, `FailedOrCancelledRequiredJob`, `SkippedRequiredSourceJob`), even if all `push` workflows and a narrow subset of branch rules passed.
   - Rejects unrelated check providers (`provider_app_id != 15368`, `UnrelatedCheckProviderRejected`), stale head/base observations (`HeadOrBaseShaMismatch`), missing PR workflow completion timestamps (`IncompletePullRequestWorkflow`, `MissingWorkflowCompletionTimestamp`), and branch-rule gaps omitting full-gate source checks (`BranchRuleGapBeforeFullVerdict`).
 
+### Source merge evidence and enforcement (#2248, #2916)
+
+The shadow evaluator in `src/decapod/core/source_merge_verdict.rs` can reject
+evidence. The forge enforces the active repository rules on manual merges.
+The staged verdict reads Actions, contents and pull request data without
+checking out repository files or calling project scripts. Missing PR
+associations and incomplete run lists block the verdict. The job has no
+authority to approve or merge.
+
 ## Governed Local-to-Cloud Cutover State Convergence & Non-Fabrication Invariants (#2176)
 
 - **No silent migration & fail-closed authorization (`src/decapod/core/cloud_cutover_convergence.rs::validate_cutover_authorization`, `execute_authorized_local_to_cloud_replay`)**: Local-to-Cloud history replay requires an explicit, active, non-revoked, non-expired `CutoverTransitionAuthorization` pinned to exact 40-hex `source_commit`, 64-hex `source_db_sha256`, canonical `owner/repo`, and `Local -> Cloud` direction. Missing, revoked, expired, or wrong-direction authorizations fail closed with `CutoverDisposition::TransitionUnauthorized` before reading or mutating any target state.
@@ -2308,7 +2317,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
+- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
