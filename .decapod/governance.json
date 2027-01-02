@@ -1413,6 +1413,11 @@
       "id": "chk-2955-wilson-bound-fix",
       "summary": "Align wilson_interval_95_bps(u64::MAX, u64::MAX) lower-bound test expectation with exact mathematical floor(10_000 * n / (n + z^2)) = 9_999 bps (#2955)",
       "input_digest": "sha256:5bbee66cb63a12f669b11a41b9bf9a5b63bc736b72ff726d6d7a7d50bb0a921f"
+    },
+    {
+      "id": "chk-2955-merge-471beda45",
+      "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
+      "input_digest": "sha256:40d6cd48e8b07913002e8ddf35d8d93c895c836fdd9d722170d0b4741a19a1be"
     }
   ],
   "intents": {

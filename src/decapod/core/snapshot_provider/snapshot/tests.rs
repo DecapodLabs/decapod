@@ -711,3 +711,69 @@ fn validation_authorization_preserves_write_and_provider_denials() {
             .is_err()
     );
 }
+
+#[test]
+fn verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582() {
+    let sha_v1 = "1".repeat(40);
+    let sha_v2 = "2".repeat(40);
+    let local = BTreeMap::from([("refs/tags/v0.209.0".to_string(), sha_v1.clone())]);
+    let remote = BTreeMap::from([
+        ("refs/tags/v0.209.0".to_string(), sha_v1),
+        ("refs/tags/v0.209.1".to_string(), sha_v2),
+    ]);
+
+    let detail = describe_remote_tag_drift(&local, &remote)
+        .expect("unfetched remote tag must still fail closed");
+    assert!(detail.contains("REMOTE_TAGS_UNFETCHED"), "{detail}");
+    assert!(detail.contains("refs/tags/v0.209.1"), "{detail}");
+    assert!(detail.contains("git fetch origin --tags"), "{detail}");
+    assert!(
+        detail.contains("tag publication is not authorized"),
+        "{detail}"
+    );
+    assert!(describe_remote_tag_drift(&remote, &remote).is_none());
+}
+
+#[test]
+fn verify_remote_tags_distinguishes_local_unpublished_and_mismatched_tags_2582() {
+    let sha_a = "a".repeat(40);
+    let sha_b = "b".repeat(40);
+
+    // Local unpublished tag must NOT tell the user to merely run git fetch.
+    let local_extra = BTreeMap::from([("refs/tags/v9.9.9-local".to_string(), sha_a.clone())]);
+    let empty_remote = BTreeMap::new();
+    let local_err = describe_remote_tag_drift(&local_extra, &empty_remote)
+        .expect("unpublished local tag must fail closed");
+    assert!(
+        !local_err.contains("REMOTE_TAGS_UNFETCHED"),
+        "unpublished local tag must not be misclassified as unfetched remote: {local_err}"
+    );
+    assert!(
+        !local_err.contains("git fetch origin --tags"),
+        "unpublished local tag must not suggest git fetch: {local_err}"
+    );
+    assert!(local_err.contains("local unpublished tag"), "{local_err}");
+    assert!(local_err.contains("refs/tags/v9.9.9-local"), "{local_err}");
+    assert!(
+        local_err.contains("tag publication is not authorized"),
+        "{local_err}"
+    );
+
+    // Mismatched object ID on an existing tag must explicitly report mismatch.
+    let local_mismatch = BTreeMap::from([("refs/tags/v0.209.0".to_string(), sha_a)]);
+    let remote_mismatch = BTreeMap::from([("refs/tags/v0.209.0".to_string(), sha_b)]);
+    let mismatch_err = describe_remote_tag_drift(&local_mismatch, &remote_mismatch)
+        .expect("mismatched tag object must fail closed");
+    assert!(
+        !mismatch_err.contains("REMOTE_TAGS_UNFETCHED"),
+        "{mismatch_err}"
+    );
+    assert!(
+        mismatch_err.contains("mismatched object IDs"),
+        "{mismatch_err}"
+    );
+    assert!(
+        mismatch_err.contains("refs/tags/v0.209.0"),
+        "{mismatch_err}"
+    );
+}
